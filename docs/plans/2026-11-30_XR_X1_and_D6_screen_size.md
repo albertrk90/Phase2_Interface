@@ -142,6 +142,29 @@
 
 **The sampler** (`Tools/xr_perf_sampler.ps1`) stopped after 20 s on a GPU-counter error. It now skips failed samples.
 
+## X4 step 1b: decoding fix measured (P909 run, 1 Dec, 09:52)
+**Run:** build from 30 Nov 19:22, which includes `f956c7d`; the twin and its renderers were running. XR practice only, 84 s in the headset (5,253 frames at 72 Hz). Logs: `test_results/ai2_s4_20261201_095231_win64player/xr_frames.csv`; sampler `test_results/xr_perf_20261201_095140.csv`.
+
+**What worked:**
+- the practice trial ran cleanly, with 19 trigger presses and none off the screen;
+- the take-off message closed on B's Headset off after 15.3 s.
+
+**Frame timing against P908:**
+
+| | P908 (21 min) | P909 (84 s) |
+|---|---|---|
+| Slow frames (> 1.5× budget) | 16.2% | 17.7% |
+| Frame interval, p95 | 28.6 ms | 27.5 ms |
+| Unity main thread, p95 | 22.3 ms | 17.5 ms |
+| Slow frames with main thread over budget | 21% | 14% |
+| Unity GPU, p95 | 2.2 ms | 4.2 ms |
+
+**Findings:**
+- **The fix reduced Unity's own spikes** (main-thread p95 −4.8 ms; fewer slow frames are the app's own work), **but not the share of slow frames.** About 86% of slow frames now have short Unity work, which points to contention from the twin's processes.
+- **Machine load during the run:** CPU 44% median (85% peak). Of that, the participant app took about 3%, Edge 11% (renderer pages and consoles), Python 4% and Link 5%. The Intel graphics, which the renderer pages use, was about 50% busy.
+- **Memory clean-up still runs about once a second** (81 collections in 84 s, each a full collection), so something else still allocates every frame. Only 17 of those 81 frames were slow, so it is no longer a main cause; find the source with the profiler later.
+- **Caveat:** 84 s against 21 min, so the small differences are indicative only.
+
 ## Next (X4)
-1. Main thread: allocation-free twin image decoding, then measure again.
+1. ~~Main thread: allocation-free twin image decoding, then measure again.~~ Done (P909, above).
 2. Stereo twin: two eyes per renderer page (side by side, 75 mm apart), with the renderer pages on the RTX; Unity splits the image into the left and right eye; measure.

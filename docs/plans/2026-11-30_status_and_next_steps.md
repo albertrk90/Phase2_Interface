@@ -49,9 +49,10 @@ Details and measurements are in `docs/plans/2026-11-30_XR_X1_and_D6_screen_size.
 - **Root:** `043b97d`, `8aa11ee`, `a7d81ee`, `da1bd98`, `85c0212`, `74f9514`, and this note.
 
 ## Next, in priority order
-1. **Short headset run (about 5 min, XR practice only)** to measure the decoding fix on its own:
-   - start `Tools\xr_perf_sampler.ps1`, then `start_twin_trial.ps1 -XR`, with a new pilot ID (e.g. P909);
-   - compare `xr_frames.csv` with P908: slow frames 16.2%, main thread p95 22.3 ms. The GC columns are new.
+1. ~~**Short headset run** to measure the decoding fix.~~ **Done 1 Dec (P909):**
+   - main-thread p95 fell from 22.3 to 17.5 ms;
+   - slow frames stayed at 17.7%, mostly from contention with the twin's processes;
+   - details in the XR notes, section "X4 step 1b".
 2. **X4 step 2, stereo twin:**
    - both eyes per renderer page, side by side, about 75 mm apart; Unity splits the image into left and right;
    - renderer pages on the RTX (`--force_high_performance_gpu`, verified with a probe page);
