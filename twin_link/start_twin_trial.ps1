@@ -7,13 +7,13 @@
 # then Remote mode ON, the twin page (operator view) and the S4 participant interface (nominal protocol, facilitator console on
 # the right; F9 hides it). The trial: 16 placements, formal CDPs at 5 and 10 (SAGAT RG-2 at 10), inactive potential CDP at 14.
 #
-#   powershell -ExecutionPolicy Bypass -File C:\Users\a1920234\Documents\Phase2_Interface\twin_link\start_twin_trial.ps1 [-AutoFacilitators] [-Browser]
+#   powershell -ExecutionPolicy Bypass -File C:\Users\a1920234\Documents\Phase2_Interface\twin_link\start_twin_trial.ps1 [-AutoFacilitators] [-Browser] [-XR]
 # 23 Nov 2026: the twin page (operator view) is NOT opened unless -Browser is given. A visible 3D twin page competes with the two
 # view renderers for the GPU: measured, it cut the participant views from ~14.6 to ~10.6 fps and nearly doubled their age
 # (~64 -> ~115 ms median). Open it only when needed and minimise it afterwards. -NoBrowser is still accepted (no effect).
 # Stop: close the participant window, then the three server windows. Only one twin-repo server at a time (it keeps its simulator
 # state in digital_twin/models/sim_state.json).
-param([switch]$AutoFacilitators, [switch]$Browser, [switch]$NoBrowser, [switch]$InAppConsole)
+param([switch]$AutoFacilitators, [switch]$Browser, [switch]$NoBrowser, [switch]$InAppConsole, [switch]$XR)
 $ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root = Split-Path -Parent $Here
@@ -68,6 +68,9 @@ $args4 = @("-screen-fullscreen", "0", "-screen-width", "1920", "-screen-height",
            "-s3AMode", "virtual", "-s3AVcam", "site", "-s3ASiteRendered", "-s3BMode", "virtual", "-s3BVcam", "wrist", "-s3VcamHost", "http://127.0.0.1:8080", "-s4AskParticipant",   # 20 Nov 2026: the participant identification screen first
            "-s3Seconds", "43200")   # 26 Nov 2026: the S4 build's own deadline is 2 h (S4Build.cs), which ended the P03 manual run in block 4; a full session needs ~2.5-3 h, so 12 h here
 if (-not $AutoFacilitators) { $args4 += "-s4Manual" }
+# 30 Nov 2026 (XR X2): -XR shows the participant interface in the Quest 3 over Quest Link (virtual monitor; development stage).
+# The whole session is presented in the headset; switching per block is X3. The participant ID is entered on the PC first.
+if ($XR) { $args4 += "-swXR" }
 
 # 23 Nov 2026: WEB FACILITATOR CONSOLES (default; -InAppConsole keeps the old docked console instead). A small relay
 # (Tools/facilitator_relay/facilitator_relay.py, standard library) serves Facilitator A's and Facilitator B's pages; the participant
