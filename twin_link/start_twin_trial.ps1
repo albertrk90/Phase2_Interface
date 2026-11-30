@@ -13,7 +13,9 @@
 # (~64 -> ~115 ms median). Open it only when needed and minimise it afterwards. -NoBrowser is still accepted (no effect).
 # Stop: close the participant window, then the three server windows. Only one twin-repo server at a time (it keeps its simulator
 # state in digital_twin/models/sim_state.json).
-param([switch]$AutoFacilitators, [switch]$Browser, [switch]$NoBrowser, [switch]$InAppConsole, [switch]$XR)
+# 1 Dec 2026 (XR X4 step 2): with -XR the view renderers send STEREO frames (both eyes side by side, 75 mm baseline; 2D still shows
+# the left eye, the nominal camera) and run on the RTX. Comparison runs: -TwinMono keeps them mono, -TwinIntel on the default GPU.
+param([switch]$AutoFacilitators, [switch]$Browser, [switch]$NoBrowser, [switch]$InAppConsole, [switch]$XR, [switch]$TwinMono, [switch]$TwinIntel)
 $ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root = Split-Path -Parent $Here
@@ -58,7 +60,10 @@ foreach ($id in @($st.unresolved)) {
     Invoke-RestMethod -Method Post "http://127.0.0.1:8095/api/requests/$id/resolve" -ContentType application/json -Body $body | Out-Null
     Write-Host "  recorded: $($map[$ans]) by $op" -ForegroundColor Green
 }
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='View renderers: wrist + site + site_lantern (SIMULATION ONLY)'; . '$NoQE'; & '$DTPy' phase2\vcam_render.py --cams wrist --site --fixed site_lantern" -WorkingDirectory $DT
+$renderOpts = ""
+if ($XR -and -not $TwinMono) { $renderOpts += " --stereo 0.075" }
+if ($XR -and -not $TwinIntel) { $renderOpts += " --high-perf-gpu" }
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='View renderers: wrist + site + site_lantern (SIMULATION ONLY)'; . '$NoQE'; & '$DTPy' phase2\vcam_render.py --cams wrist --site --fixed site_lantern$renderOpts" -WorkingDirectory $DT
 Write-Host "Twin server http://127.0.0.1:8080  (Remote mode ON)   Trial host http://127.0.0.1:8095/api/status"
 if ($Browser -and -not $NoBrowser) { Start-Process "http://127.0.0.1:8080/?config=client_config_phase2_experiment.json" }
 
