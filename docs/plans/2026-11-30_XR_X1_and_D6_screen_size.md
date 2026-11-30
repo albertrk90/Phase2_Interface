@@ -77,3 +77,27 @@
 - **X2 headset test:** legibility of the smallest labels (Quest 3 about 25 px/deg against the surface's about 31 px/deg), ray clicks on the keys, and zoom/pan on the plate with the trigger.
 - **X3:** XR switches on and off per block inside the S4 session app, with SAGAT, interruptions and restarts in XR, and the mirror for Facilitator B.
 - **X4:** a stereo twin (with a measurement of its GPU cost) and later the live stereo cameras through the same source path.
+
+## X2 headset test and fixes (30 Nov, evening)
+- **S3 player in the headset (Albert):** works; the ray appears and clicks work. Zoom and pan were not tried.
+- **"Not exactly the 2D interface":** that test ran the old S3 prototype. XR now runs inside the real S4 session player (`start_twin_trial.ps1 -XR`), and the headset draws the 2D cursors (arrow, Inspect magnifier, drag cross) at their on-screen size.
+- **S4 run P905: stuck at Continue after the onboarding video.** Starting the video from B's web console took window focus from the participant app. uGUI's StandaloneInputModule ignores the pointer while the window is unfocused (the log shows 32 presses on Continue and no clicks). Fixed: while the headset view is live, the EventSystem stays focused (logged).
+
+## X3: XR only for the XR trials (decided and built 30 Nov)
+- **Researcher decisions:**
+  - all setup and training are 2D, except the XR practice run;
+  - the headset is on for the **whole XR block**: from the reset of its first trial to its last trial's "trial complete" screen;
+  - **Facilitator B confirms "Headset on"** before the headset view starts.
+- **Flow:**
+  1. The participant's 2D screen says "Please put on the headset". B's console shows "XR trials next … Headset on" (two clicks).
+  2. The headset view starts, and the XR trial can start only once it is live.
+  3. At the end of the block, the view returns to the 2D screen for Survey B, and B's console says the headset may come off.
+- **If the headset is unavailable:** the app retries every 5 s and shows the reason to B; the trial waits.
+- **Logs:**
+  - `xr_segment_requested`, `xr_headset_confirmed`, `xr_presentation_started` / `_ended`, `xr_segment_ended`;
+  - XR trials carry `trial_interface_presented: "xr"` with no substitution flag. Without `-swXR` they keep the logged Windows substitution.
+- **Checks:**
+  - EditMode 295/295;
+  - scripted S4 session in 2D 24/24 (verifier 23/23);
+  - scripted S4 session with `-swXRDesktop` 26/26: the XR trial is in the headset view, 2D trials and screens stay on the screen, and the order is verified by the new checks `s41_xr_trials_in_headset_only` and `s41_xr_headset_confirmed_before_presentation`.
+- **Not yet done:** the headset test with the twin, using a new pilot ID. The XR practice run comes early in every sequence.
