@@ -101,3 +101,47 @@
   - scripted S4 session in 2D 24/24 (verifier 23/23);
   - scripted S4 session with `-swXRDesktop` 26/26: the XR trial is in the headset view, 2D trials and screens stay on the screen, and the order is verified by the new checks `s41_xr_trials_in_headset_only` and `s41_xr_headset_confirmed_before_presentation`.
 - **Not yet done:** the headset test with the twin, using a new pilot ID. The XR practice run comes early in every sequence.
+
+## Later (user request, 30 Nov)
+- **Facilitator trial timeline:** a visual box on the A and B consoles for the trial in progress. It shows a number line of the 16 placements with:
+  - the active CDP positions and each CDP's deviation details;
+  - the scheduled SAGAT freeze;
+  - progress through the trial.
+
+  Facilitator-only.
+
+## X4 step 1: where the XR frame time goes (P908 run, 30 Nov, 18:52)
+**Run:** twin and renderers running; 2D practice, then the XR practice and 2 XR trials in the headset. That gave 69,039 headset frames at 72 Hz. Logs: `test_results/ai2_s4_20261130_185226_win64player/xr_frames.csv`.
+
+**What worked:**
+- the take-off message ("Practice run complete…", 16.5 s, until B's Headset off);
+- the headset reports user presence;
+- both screens were placed at the real head height (1.05 m).
+
+**Frame timing:**
+
+| | Median | 95th percentile |
+|---|---|---|
+| Frame interval | 14.3 ms | 28.6 ms |
+| Unity main thread | 5.1 ms | 22.3 ms |
+| Unity GPU | 0.8 ms | 2.3 ms |
+
+- 16.2% of frames took more than 1.5× the budget; the runtime reported 0 dropped frames, because Link repeats frames.
+- **Not the GPU:** only 16 of 11,185 slow frames had a GPU time over budget. The RTX has ample headroom for stereo on the Unity side.
+- **About 21% of the slow frames are main-thread spikes.** For each twin image (2 views at about 15 fps) `VirtualCameraSource` decodes the JPEG and converts it to luma on the main thread, and `GetPixels32()` allocates a new array each time, so garbage collection follows. Fix: allocation-free pixel access, and check the rest of the per-frame work.
+- **About 79% of the slow frames have short Unity work (median main thread 5.6 ms) but still take two refresh intervals.** The app is held up outside its own work (runtime frame pacing, or CPU contention with the twin's processes on the same laptop). The XR check without the twin (X1) had almost none (58 in 8 min).
+
+**GPUs:**
+- the twin's renderer pages (headless Edge) render on the Intel Iris Xe; Unity renders on the RTX 4080 (D3D12);
+- with the twin running, the Intel's 3D engine is about 60% busy;
+- `--force_high_performance_gpu` moves a renderer page to the RTX (verified with a probe page).
+
+**Consequences:**
+- In the real study the participant PC will run only the participant app; the twin and its renderers won't share the machine. Most of this contention is specific to the twin rehearsal setup.
+- For a stereo twin, render both eyes in one page per camera (side by side), probably on the RTX (it has the headroom), and measure again.
+
+**The sampler** (`Tools/xr_perf_sampler.ps1`) stopped after 20 s on a GPU-counter error. It now skips failed samples.
+
+## Next (X4)
+1. Main thread: allocation-free twin image decoding, then measure again.
+2. Stereo twin: two eyes per renderer page (side by side, 75 mm apart), with the renderer pages on the RTX; Unity splits the image into the left and right eye; measure.
