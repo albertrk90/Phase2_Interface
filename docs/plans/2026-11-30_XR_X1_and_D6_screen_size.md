@@ -45,7 +45,35 @@
 - **Proposed rule (not yet decided):** XR reproduces the 2D station's angular geometry. The whole 1920 px monitor spans about 61° at 450 mm, so the XR View and Adjust panels and the Desk sit at the same angles as on the monitor.
 - **Caveat:** the comfort check lasted minutes, but an XR block is 12 trials. Bigger screens mean more stereo disparity. Check comfort in the first pilot.
 
+## Decided (30 Nov, later)
+- **XR reproduces the 2D station's angular geometry.** The whole 1920 px Site Window spans 60.7° (the HP E24m G4 at 450 mm) and the plate 41.4°.
+- **P05 test data** was deleted at the user's request: the session, the register entry, the relay log, the host run, and its lines in the twin ledger and object log. Other study IDs' request traces remain in the twin's logs (P01, P02, P03, P06, P07), because their deletion was not requested.
+
+## X2: the Site Window as a virtual monitor (built 30 Nov; headset test pending)
+- **Start:** any Site Window player with `-swXR`. `-swXRDesktop` runs without a headset, with the mouse as the ray.
+- **What the headset shows:** the unchanged interface drawn into two 1920 × 1080 render targets:
+  - **base:** the surround and the mono plate;
+  - **UI:** the canvas, transparent outside the controls.
+
+  They are shown on a flat surface 2 m away: 2.34 × 1.32 m, 60.7° wide.
+- **Stereo:** a stereo video surface lies exactly over the plate image, with the view's own crop, zoom and pan. The UI surface is in front of it, so frames, dimming and veils still cover the video.
+- **Input:**
+  - the controller ray and trigger replace the mouse through the EventSystem (`XrPointerInput`), so the path is identical to 2D;
+  - either hand: the hand that pulls its trigger becomes the pointer;
+  - the thumbstick is unused;
+  - **click stabilisation:** while the trigger is held within 1° of the press point, the cursor stays at the press point, so hand tremor cannot turn a click into a drag.
+- **Recentre:** F8 on the PC keyboard.
+- **Changes to existing code (layout only; the 2D path is unchanged):**
+  - `SiteWindowUi` lays out on a "surface": the screen in 2D, a render target in XR (`RenderTo`). The docked facilitator console is never part of the render-target surface.
+  - `SupervisoryVideoView.Fit` uses its camera's render target size.
+  - `S3Session` sets the plate viewport from the surface and exposes `BackgroundCamera`.
+- **Logs:** `xr_events.jsonl` (setup, placement, trigger presses with their surface pixel, hand changes) and `xr_summary.json` (frame timing, runtime-dropped frames, presses), both in the session folder.
+- **Desktop check (S3 player):** the layout is correct and the stereo plate is aligned in the frame; overlays draw over the video.
+- **Regression:** EditMode 295/295, after regenerating C09 following a −2.8 s Windows time sync at 16:25. The S4 player passes its scripted check 24/24 and the verifier 23/23.
+- **Stale old scripts:** the S3 and S3.1 scripted checks fail the same way with and without X2 (S3.1 31/57; S3 stalls after step 8). They predate the 23 Nov minimal presentation, which hides the keys and the step card they expect. They are not a regression, but they need updating or retiring.
+- **Known approximation:** uGUI stores alpha squared in the transparent target; the compositor takes its square root, which is exact for one layer and close for stacked translucent layers.
+
 ## Next
-- **X2:** the View and Adjust panels and the Desk in the headset, with controller ray and trigger input. No thumbstick nudging.
+- **X2 headset test:** legibility of the smallest labels (Quest 3 about 25 px/deg against the surface's about 31 px/deg), ray clicks on the keys, and zoom/pan on the plate with the trigger.
 - **X3:** XR switches on and off per block inside the S4 session app, with SAGAT, interruptions and restarts in XR, and the mirror for Facilitator B.
 - **X4:** a stereo twin (with a measurement of its GPU cost) and later the live stereo cameras through the same source path.
