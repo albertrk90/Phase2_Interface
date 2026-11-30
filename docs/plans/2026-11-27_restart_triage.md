@@ -44,3 +44,12 @@ The restart test used the **study ID P01**. Session `S4-P01-01` and P01's entry 
 - **Restart session** works live (P911: new session `S4-P911-02` 9 s after the click).
 - **End session during a placement** works: the release waits for the move.
 - The per-trial HOME after a stop mid-placement is still rejected as busy (fix 2). It is only harmless when a release step follows.
+
+## Fixed (30 Nov 2026, Unity a062a12)
+- Fixes 1-5 are implemented. HOME, the trial baseline and the session-release HOME wait for the move in flight. They are re-sent only after a "busy" rejection. Late results are logged under the trial that requested them. Both pages show the waiting message. PlayMode `CorolBusyRestartTests` pass 4/4.
+- **Live test S4-P05-01:**
+  - Restart this trial mid-placement: R1 started 51 s after the click. The old placement finished first (22 s), then HOME, then the baseline.
+  - Restart this block mid-placement: R2 started 42 s after the click.
+  - End session mid-placement: robot HOME, then the ID screen.
+  - 0 rejected requests, 0 resends.
+- **Housekeeping:** this test also used a study ID (P05). Delete `S4-P05-01` and P05's register entry before the real P05.
