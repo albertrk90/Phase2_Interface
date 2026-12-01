@@ -230,6 +230,10 @@
   - session events `xr_headset_off_during_trial` / `xr_headset_on_again`;
   - during a running XR trial, a `headset_removed` interruption, reported by the system: the trial pauses, A and B confirm and resume.
 - **Tests:** EditMode 298/298, S4 script 23/23, XR-desktop script all pass. **Not yet tested with the headset.**
+- **Headset tests (1 Dec):**
+  - **P916:** the interruption opened 0.5 s after removal, the twin paused, and "headset on again" was logged. But the resume failed: the consoles were offered "Site ready" / "Ready", yet no click reached the relay's queue, and the relay did not log refused clicks. The cause is unknown. Added in `06e9c3d`: refused clicks and sync gaps in the relay log; relay state and late syncs in the player log; a console-state error can no longer stop the sync.
+  - **P918: worked end to end.** Off at 02:18:33 (INT-001 opened, trial paused); on again after 10.7 s; B ready, A ready, Resume at 02:19:00; the trial continued. No refused clicks; the only sync gap was 1.8 s on the ID screen.
+  - The paused headset view is by design ("Paused by the experimenter. Please wait.").
 - **Open:** `headset_removed` is not in the protocol's replacement-eligible categories. Whether such a trial can be replaced is a researcher decision.
 
 ## Next (X4)
