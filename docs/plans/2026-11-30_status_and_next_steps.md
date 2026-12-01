@@ -68,6 +68,9 @@ Details and measurements are in `docs/plans/2026-11-30_XR_X1_and_D6_screen_size.
    - measure again.
 3. **Before merging `xr-x0` into `master`:** a full XR block (3 trials) in the headset, plus zoom and pan in Inspect, which hasn't been tried yet. Then decide whether to push.
 4. **Later (user request, 30 Nov):** a facilitator **trial timeline** box. It shows a 16-placement number line with the active CDPs, their deviation details and the scheduled SAGAT freeze; facilitator-only.
+4a. **Later (user request, 1 Dec):** on both facilitator consoles, show **two boxes for the training phase** (the two practice runs), like the four block boxes shown for the trials:
+   - the two training boxes are visible during training and disappear when training finishes;
+   - the four trial-block boxes stay visible throughout the session.
 5. **Still open from 27 Nov:**
    - onboarding video review and recording (P950);
    - SAGAT pre-pilot checks (the five-option screen; sets 5 and 6).
