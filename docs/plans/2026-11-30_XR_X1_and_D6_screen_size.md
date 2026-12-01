@@ -207,6 +207,31 @@
 - **Tests:** EditMode 297/297.
 - **Note:** S4-P911-01 keeps the events appended on 1 Dec (00:17 and 00:18 UTC). It is a pilot record; nothing was edited.
 
+## Full XR block (P914, W2, 1 Dec, 11:04–11:53)
+**Ran:**
+- practice 1 (XR), then practice 2 (2D);
+- the full XR block of 3 trials, about 13–14 min each, into the break;
+- XR order correct: Headset on before each segment; the headset stayed on across the block; take-off message, then B's Headset off.
+
+**Inspect:** zoom and pan were used on both views at 2× and 3×: site about 2,600 zoomed frames, wrist about 2,450.
+- **Researcher:** both views zoom and pan well. The wrist view at 2× and 3× is essentially unusable in stereo, because zoom multiplies the disparity: the gripper goes from about 10° to about 20–30°.
+- **Decided (researcher, 1 Dec): leave it as it is for now.**
+
+**Verifier:** 21/23. Both failures are pre-existing for twin sessions; P908 and P912 fail the same two:
+- `baseline_and_readiness_before_every_trial` expects facilitator confirmations, but in twin sessions the twin confirms the baseline (all 5 trials had `corol_twin_baseline`, `video_ready` and `trial_reset_complete`). The verifier predates twin sessions; update it.
+- `runner_integrity_checks_pass`: the session was left open at the next block's intro.
+
+**Headset taken off between CDPs:**
+- **What happened:** the researcher wore the headset only for the CDPs and SAGAT. Link stopped the app's OpenXR session at 11:25:13 local, with short FOCUSED windows at 11:27, 11:35, 11:47, 11:50 and 11:52.
+- **Effect on timing:** while the session is stopped, Unity runs at the twin-mode 30 fps cap (`S4Viewing`), so the locked 33.3 ms after minute 19.6 is not a performance result. While worn (the first 19.6 min), median 14–16 ms with 27–44% slow frames, as in the short runs.
+- **The app noticed nothing.** **Decided (researcher, 1 Dec): taking the headset off during an XR trial is an interruption, and is logged.** Built in `eea0299`:
+  - `XrSessionStateFeature` (OpenXR session state; enabled by every S4 build);
+  - the headset counts as off when the view is not VISIBLE or FOCUSED for 0.5 s;
+  - session events `xr_headset_off_during_trial` / `xr_headset_on_again`;
+  - during a running XR trial, a `headset_removed` interruption, reported by the system: the trial pauses, A and B confirm and resume.
+- **Tests:** EditMode 298/298, S4 script 23/23, XR-desktop script all pass. **Not yet tested with the headset.**
+- **Open:** `headset_removed` is not in the protocol's replacement-eligible categories. Whether such a trial can be replaced is a researcher decision.
+
 ## Next (X4)
 1. ~~Main thread: allocation-free twin image decoding, then measure again.~~ Done (P909, above).
 2. Stereo twin: two eyes per renderer page (side by side, 75 mm apart), with the renderer pages on the RTX; Unity splits the image into the left and right eye; measure.
