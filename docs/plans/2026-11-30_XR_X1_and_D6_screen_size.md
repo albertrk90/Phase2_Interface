@@ -165,6 +165,48 @@
 - **Memory clean-up still runs about once a second** (81 collections in 84 s, each a full collection), so something else still allocates every frame. Only 17 of those 81 frames were slow, so it is no longer a main cause; find the source with the profiler later.
 - **Caveat:** 84 s against 21 min, so the small differences are indicative only.
 
+## X4 step 2: stereo twin (1 Dec)
+**Built:**
+- **Twin** (`c0a444a`, local branch `albert-phase2-alpha`): a renderer page with `#p2stereo=0.075` draws both eyes side by side (1920×600). Left = the nominal camera; right = moved 75 mm along the camera's image x axis. `vcam_render.py --stereo B --high-perf-gpu`.
+- **Unity** (`2be885b`, `xr-x0`): `VirtualCameraSource` splits the frame; 2D shows the left eye, the XR stereo plate both.
+- **Launcher** (`e293f00`): `-XR` turns on stereo and the RTX; `-TwinMono` and `-TwinIntel` turn either off.
+
+**Offline check:** both views at about 14.5 fps in stereo. Measured disparities match a 75 mm baseline: about 240 px for the gripper fingers at about 15 cm, about 90 px for the cubes at about 40 cm.
+
+**P910 (stereo + RTX; session S4-P919-01), XR practice, 109 s:**
+- slow frames 28.2%, frame interval p95 39.3 ms, main thread p95 28.9 ms, about 3 memory clean-ups a second;
+- twin image age in the practice trial: 184 / 200 ms median (site / wrist), against 286 / 292 ms for P909, and 0 feed stalls (P909: 35). The RTX move most likely removed the contention on the Intel graphics;
+- **researcher:** the site view's stereo works well; the wrist view is hard to fuse; smoothness about the same as mono, with fewer laggy moments.
+
+**Wrist comfort:** at 41.4° for 960 px, 1 px ≈ 0.043°. The gripper (about 240 px) is about 10° of disparity and the cubes (about 90 px) about 4°, against a usual comfort limit of about 1°.
+- **Decided (researcher, 1 Dec): keep the 75 mm baseline (option 3)** to match the real hardware. The researcher is checking the real Camera B's baseline; if it differs, change `--stereo` to match.
+
+**Step 2b fixes** (`29841a7`): the fetch thread reuses its buffers; at most one twin image is decoded per Unity frame; per-step decode timing in `vcam_stats`.
+
+**P911 (session S4-P912-01), XR practice, 61 s:**
+
+| | P910 | P911 |
+|---|---|---|
+| Slow frames | 28.2% | 28.3% |
+| Frame interval, p95 | 39.3 ms | 28.5 ms |
+| Main thread, p95 | 28.9 ms | 18.8 ms |
+| Memory clean-ups | about 3/s | about 1.3/s |
+| Image age, median (site / wrist) | 184 / 200 ms | 142 / 133 ms |
+
+- **Decode cost per image:** JPEG 9.1 ms + luma 4.1 ms (split 0.2, hash 0.1) = 13.6 ms, about the whole 13.9 ms budget. It depends on pixels, not bytes (wrist 24 KB and site 94 KB cost the same).
+- About 20 images a second each make one frame late, which is the 28%. Slow frames are now mostly one refresh late (856 of 936 took 21–35 ms).
+- The site view always decodes first in a frame, so the wrist view was deferred 337 times; its images were still the youngest.
+- **To remove the rest:** luma as a Burst job, and the JPEG decode off the main thread (to verify in Unity 6). Twin rehearsals only; the real study's video comes from the receivers.
+
+**Defect found (P911 relaunches), fixed in `ce19c7a`:**
+- **Cause:** P911 had been used on 27 Nov (S4-P911-01 restarted by B, -02 ended by B). The ID screen offered Resume for any existing `S4-<id>-01` and reopened it although it was Closed. Each relaunch appended an application restart, an interruption and a reconciliation to the closed, voided record, then returned to Closed.
+- **Fix:**
+  - a closed latest session is reported as "already ended", with no Resume;
+  - Resume opens the latest session, not always -01;
+  - `SessionRunner.Resume` refuses a closed session before writing anything.
+- **Tests:** EditMode 297/297.
+- **Note:** S4-P911-01 keeps the events appended on 1 Dec (00:17 and 00:18 UTC). It is a pilot record; nothing was edited.
+
 ## Next (X4)
 1. ~~Main thread: allocation-free twin image decoding, then measure again.~~ Done (P909, above).
 2. Stereo twin: two eyes per renderer page (side by side, 75 mm apart), with the renderer pages on the RTX; Unity splits the image into the left and right eye; measure.

@@ -53,7 +53,16 @@ Details and measurements are in `docs/plans/2026-11-30_XR_X1_and_D6_screen_size.
    - main-thread p95 fell from 22.3 to 17.5 ms;
    - slow frames stayed at 17.7%, mostly from contention with the twin's processes;
    - details in the XR notes, section "X4 step 1b".
-2. **X4 step 2, stereo twin:**
+2. ~~**X4 step 2, stereo twin.**~~ **Built and measured 1 Dec (P910, P911):**
+   - stereo works; the 75 mm baseline is kept (researcher's decision);
+   - the wrist view is hard to fuse;
+   - twin images are younger, with no stalls;
+   - remaining slow frames come from the main-thread JPEG decode;
+   - a closed-session resume defect was found and fixed.
+
+   Details are in the XR notes, section "X4 step 2". Pending: the real Camera B baseline (researcher checking), and optionally the off-main-thread decode.
+
+   *Original plan:*
    - both eyes per renderer page, side by side, about 75 mm apart; Unity splits the image into left and right;
    - renderer pages on the RTX (`--force_high_performance_gpu`, verified with a probe page);
    - measure again.
