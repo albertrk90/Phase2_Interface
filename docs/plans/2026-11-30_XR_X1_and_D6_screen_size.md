@@ -236,6 +236,30 @@
   - The paused headset view is by design ("Paused by the experimenter. Please wait.").
 - **Open:** `headset_removed` is not in the protocol's replacement-eligible categories. Whether such a trial can be replaced is a researcher decision.
 
+## X4 step 3: decode off the main thread, tried and set aside (1 Dec)
+**Probe:** `DownloadHandlerTexture` decodes a 1920×600 JPEG on Unity's worker thread: 0.3 ms of main thread, against 19 ms for `LoadImage` in the editor.
+
+**Built** (`39fe3e4`): fetch with `DownloadHandlerTexture` (no mipmaps); luma, eye split and hash on a worker thread; `Update` publishes. PlayMode test: identical eyes to the old path.
+
+**Measured:**
+
+| | P911 (main thread) | P920 (async) | P922 (async) |
+|---|---|---|---|
+| Slow headset frames | 28.3% | 14.2% | 12.3% |
+| Main thread per image | 13.6 ms | 0.7 ms | 0.6 ms |
+| Images shown per view | ~10/s | ~7/s | ~7.5/s |
+| Fetch and decode per image | – | ~100 ms | ~90 ms |
+| "Image not current" shown | 0% | 27% | 11% |
+| Shown image age, median / p90 | 145 / 206 ms | 285 / 506 ms | 238 / 378 ms |
+
+**Decided:** the participant-visible status matters more than headset frame timing, which Link hides and the researcher did not notice. The researcher reported delayed statuses as abundant. **The main-thread decode is the default again** (`f49bc18`); the async path is behind `-vcamAsyncDecode`.
+
+**If smoother headset frames are wanted later:** send raw luma from the renderer pages, so no JPEG is decoded at all; or overlap the requests on the async path.
+
+**Wrist camera field of view** now matches the real Camera B, 97.1° × 70.6° (twin `b5b5d08`). The real Camera B baseline is 74.8 mm (calibrated), so the twin's 75 mm matches. Mount: keep the twin's numbers (95 mm to the side, 150 mm back from the pad centre, about 23° tilt, about 18 cm lens to pads) unless the researcher builds otherwise.
+
+**Verifier** (`e73abd0`): twin sessions pass the per-trial reset check on the twin's own baseline.
+
 ## Next (X4)
 1. ~~Main thread: allocation-free twin image decoding, then measure again.~~ Done (P909, above).
 2. Stereo twin: two eyes per renderer page (side by side, 75 mm apart), with the renderer pages on the RTX; Unity splits the image into the left and right eye; measure.
