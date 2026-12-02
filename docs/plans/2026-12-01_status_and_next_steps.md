@@ -24,7 +24,9 @@ The complete experiment runs end to end on the COROL twin in both conditions (2D
   Live-checked in P917 and P921.
 
 ## Next, in priority order
-1. **SAGAT pre-pilot checks:** the five-option screen (visual check); sets 5 and 6 (pending validation; set 6 needs a longer observation interval).
+1. **SAGAT pre-pilot checks:** ~~the five-option screen (visual check)~~ done 2 Dec (P925, RG-L2-01: no issues); ~~sets 5 and 6~~ decided 2 Dec (researcher): **keep both as they are** for the twin pilots, flagged `sagat_set_pending_validation_<set>`; keep or replace before protocol lock.
+   - **Tabled for a proper discussion (2 Dec, researcher):** real-robot access may be delayed, so data collection may have to run on the digital twin. That would probably need physics in the twin, so that questions such as sets 5 and 6 (downstream obstruction, post-release settling) can be answered. Discuss before any work on it (researcher, Claude, possibly ChatGPT).
+   - **To do (2 Dec, researcher):** the text introducing an XR block overlaps on the screen before the block starts. **Fixed 2 Dec, live-checked in P926 (no overlap):** the 2D "Please put on the headset" screen (`S4XrPresentation.XrWaitGUI`) was drawn over the participant screen with `Texture2D.blackTexture`, which is transparent black, so the screen underneath showed through. It now uses an opaque texture. S4 player rebuilt.
 2. **Onboarding video:** review script v0.2 and record (ID P950).
 3. **Dress-rehearsal pilot on the twin** with a real participant (pilot IDs P901-P924; P923 and P924 unused so far today).
 4. **Real-robot track (depends on Mohsi's approval):** real lantern errors, CDP ranges, live stereo feeds into the XR build, Camera B mount (being built by the researcher: suggested 95 mm to the side, 150 mm back from the pad centre, about 23 deg tilt), the parked ~300 ms freeze issue.
