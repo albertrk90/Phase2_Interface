@@ -101,7 +101,7 @@ The video is `intro_to_study.mp4`, "Introduction to the study". Participants wat
 
 **Footage:** a block introduction screen, a "Trial … complete" screen, then a still of the headset.
 
-> **"The session has four blocks: each structure once on this screen and once in a headset. The controls in the headset are the same. Each block has three trials. Before the first block you will do two short practice runs, one on this screen and one in the headset.**
+> **"The session has four blocks: each structure once on this screen and once in a headset. The controls in the headset are the same. Each block has three trials. Before the first block you will do two short practice runs, one with each structure: one on this screen and one in the headset.**
 > **After each trial you will see a short summary screen. At the end of each block you will complete a short survey with the facilitator. You can ask for a break at any time."**
 
 `4 blocks × 3 trials · practice first · short survey at the end of each block`
@@ -150,7 +150,7 @@ The video is `intro_to_study.mp4`, "Introduction to the study". Participants wat
 | Segment 5 | "Watch it go from sent, to accepted, to moving, to done" | Robot status shows Moving, then Nudge done | The per-nudge stage bars are hidden in the minimal presentation |
 | Segment 5 | Nudges available as soon as held | Appear once Facilitator A confirms | Adjustment needs the facilitator's authorisation |
 | Segment 5 | `Released. Reassess the resulting placement.` | Robot status `Released · your decision` | The message box is hidden |
-| Segment 7 | "two short practice runs" | "...one on this screen and one in the headset" | Practice 1 follows the first block's interface, practice 2 the other |
+| Segment 7 | "two short practice runs" | "...one with each structure: one on this screen and one in the headset" | Practice 1 follows block 1 (architecture and interface); practice 2 uses the other architecture with the other interface |
 | Recording notes | Check for the "Development rehearsal" tag | The minimal presentation hides it | Checked in the code |
 
 ## Decided (researcher, 2 Dec 2026)

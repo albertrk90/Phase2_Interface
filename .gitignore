@@ -18,6 +18,8 @@
 **/test_results/
 
 # recordings and logs
+# 2 Dec 2026: the onboarding video, its raw footage and narration audio (start_twin_trial.ps1 reads media\intro_to_study.mp4)
+/media/
 *.mp4
 *.mkv
 *.avi
