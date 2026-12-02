@@ -31,3 +31,12 @@ Narration: `narration_v0.3/segment_1.txt` to `segment_8.txt`, one file per segme
 1. Start `start_twin_trial.ps1` with a development ID (e.g. P927).
 2. After Facilitator B's go-ahead the video plays with sound; Pause/Space and Replay work; Continue appears only at the end.
 3. In the session's `session_events.jsonl`, `onboarding_video_started` shows `"stand_in":false`, and `onboarding_video_ended` follows.
+
+## Draft v0.3 (2 Dec 2026)
+- **Recording:** `media/raw/2026-12-02 16-13-13.mkv` (OBS, Window Capture with the "Windows Graphics Capture" method; the default method froze on the first frame), session `S4-P951-01` with automatic facilitators. P950's earlier session was abandoned (the first recording was frozen).
+- **Built with** `python -I docs/onboarding_video/build_video.py --raw <mkv> --voice media/draft_voice --out media/draft_v0.3` (about 1 min). The cut list (EDL) in the script refers to that recording; a new recording needs a new EDL (cut points come from the session's `session_events.jsonl`, which matched the video to within about a second).
+- **Output:** `media/draft_v0.3/intro_to_study.mp4` (362.6 s, H.264 constrained baseline via OpenH264 8 Mb/s, AAC 192 kb/s, 1920x1080, 30 fps), also copied to `media/intro_to_study.mp4`, so the app now plays the DRAFT. Remove it, or replace it with the final, before any pilot.
+- **After Effects kit:** `media/draft_v0.3/kit/`: `clips/` (every cut piece, clean, no captions or audio), `audio/` (draft WAVs + VOICE.txt), `captions.srt`, `edl.json`.
+- **With the final voice files:** put `segment_1.wav` ... `segment_8.wav` in a folder and re-run with `--voice <that folder> --out media/final_v0.3`; segment lengths follow the new audio.
+- **Not usable from this recording:** the block intro screen (P951's block 1 is an XR block, so on the desktop it reads "RegoLight on the XR headset" with the amber development-substitute note; segment 7 uses the "Trial 1 of 12" screen instead) and the measured trial's questions (real bank items; segment 6 uses the practice questions only). For the final, record the block intro either with `-XR` or with an ID whose block 1 is a 2D block.
+- **Encoder:** `h264_nvenc` needs NVIDIA driver 610 or newer (this laptop's is older), so the script uses OpenH264 without frame skipping.
