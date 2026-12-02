@@ -1,0 +1,9 @@
+Several times during each trial the robot stops after releasing an element and waits for you. This is a decision point. Take a moment to look at the element that was just placed; your controls appear after a moment. There is no time limit on your decision.
+
+Choose Inspect to look more closely: switch cameras, click the image to zoom in, and drag to move around. Reset takes you back. Select Inspect again when you have finished.
+
+If you judge that the element can stay as it is, choose Allow. The robot then continues with the next element.
+
+Some decision points need nothing from you, and some may need an adjustment. That judgement is yours.
+
+After your first decision at each decision point you will be asked how confident you are, on a scale from 1, 'Not at all confident', to 7, 'Extremely confident'.

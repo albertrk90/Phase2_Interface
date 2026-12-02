@@ -1,0 +1,3 @@
+Thank you for taking part. In this study you will supervise a robot that is building a structure at a remote site. The robot does the building. Your role is to watch its work and decide, at certain points, whether it can carry on.
+
+Two facilitators work with you. Facilitator B is here with you. Facilitator A is at the robot site and handles anything physical. Today's robot and site are a simulation, so nothing you do can cause harm.

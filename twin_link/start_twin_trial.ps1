@@ -73,6 +73,10 @@ $args4 = @("-screen-fullscreen", "0", "-screen-width", "1920", "-screen-height",
            "-s3AMode", "virtual", "-s3AVcam", "site", "-s3ASiteRendered", "-s3BMode", "virtual", "-s3BVcam", "wrist", "-s3VcamHost", "http://127.0.0.1:8080", "-s4AskParticipant",   # 20 Nov 2026: the participant identification screen first
            "-s3Seconds", "43200")   # 26 Nov 2026: the S4 build's own deadline is 2 h (S4Build.cs), which ended the P03 manual run in block 4; a full session needs ~2.5-3 h, so 12 h here
 if (-not $AutoFacilitators) { $args4 += "-s4Manual" }
+# 2 Dec 2026: the onboarding video (intro_to_study.mp4) lives in Phase2_Interface\media (git-ignored *.mp4), outside the build, so a
+# rebuild cannot remove it. Without the file the app plays its 8 s stand-in, as before.
+$Media = Join-Path $Root "media"
+if (Test-Path (Join-Path $Media "intro_to_study.mp4")) { $args4 += @("-s4MediaDir", "`"$Media`"") }
 # 30 Nov 2026 (XR X2): -XR shows the participant interface in the Quest 3 over Quest Link (virtual monitor; development stage).
 # The whole session is presented in the headset; switching per block is X3. The participant ID is entered on the PC first.
 if ($XR) { $args4 += "-swXR" }

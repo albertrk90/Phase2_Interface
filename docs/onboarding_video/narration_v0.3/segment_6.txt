@@ -1,0 +1,3 @@
+Sometimes the view will be hidden and a few questions will appear. The construction pauses while you answer, and the view comes back afterwards. There are no time limits and you get no feedback.
+
+Answer using the construction state you observed immediately before the view was hidden. Select the option that best describes that state. Choose 'Cannot determine' if you cannot answer from the information you observed. For prediction questions, assume that no corrective intervention is made and construction proceeds according to the planned sequence.

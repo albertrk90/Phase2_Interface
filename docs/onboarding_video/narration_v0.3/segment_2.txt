@@ -1,0 +1,7 @@
+You will supervise two kinds of structure.
+
+The first is RegoLight: blocks laid side by side on a sloped wall. The robot picks each block from a tray, carries it over and lowers it into its place among its neighbours.
+
+The second is the Lunar Lantern: curved plates that slot into tilted pockets, row by row. The robot lowers each plate along its own slope into its pocket.
+
+In both, each element is placed, released, and the robot then moves back so you can see the result.

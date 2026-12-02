@@ -1,0 +1,11 @@
+This is your screen. The large image is the live view from the site.
+
+You have two cameras: the site view, from a fixed camera looking at the structure, and the wrist view, from a camera on the robot's hand.
+
+Above the image, Robot status tells you what the robot is doing, for example 'Placing'. On the right, Video status tells you whether the picture is live.
+
+Below the image are your main controls: Allow, Inspect and Intervene. Only the controls you can use at that moment are shown.
+
+When you choose Inspect, the inspection tools open on the left; when you choose Intervene, the adjustment panel opens on the right.
+
+If Video status ever shows 'Delayed' or 'Interrupted', keep watching: it is about the video link, not about the robot.

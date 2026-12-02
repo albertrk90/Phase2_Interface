@@ -1,0 +1,9 @@
+If you judge that the element needs adjusting, choose Intervene, then Recover element. Facilitator A sets the element so the robot can pick it up again, and the robot then holds it for you.
+
+While it is held, you can nudge it, one small step at a time. For RegoLight you can nudge it along the rail or across. For the Lunar Lantern, plates move along their row: away from the rail or towards it.
+
+Each nudge is carried out on its own. Robot status shows when the robot is moving and when the nudge is done; wait for it to finish before the next one. The panel shows how many nudges you have left.
+
+When you are satisfied, choose Place and release. The robot lowers and releases the element. Look at the result again; you can then Allow, or intervene again.
+
+You can also ask the robot to hold while it is building, using Inspect or Intervene, if you see something you want to look at.
