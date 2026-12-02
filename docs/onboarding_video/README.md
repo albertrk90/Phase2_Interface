@@ -17,7 +17,7 @@ Narration: `narration_v0.3/segment_1.txt` to `segment_8.txt`, one file per segme
 - "RegoLight": REG-oh-light, as in regolith (confirmed 2 Dec). Check "Lunar Lantern". About 130 words per minute; slightly slower for segment 6.
 
 ## Footage
-- Launcher `start_twin_trial.ps1` (2D), development ID **P950**. Never a study ID (P01–P24) or a pilot ID (P901–P924).
+- Launcher `start_twin_trial.ps1` (2D), a development ID such as **P950**, entered by Facilitator B on their console (since 2 Dec the participant does not type it). Never a study ID (P01–P24) or a pilot ID (P901–P924).
 - Record the participant window only, 1920 × 1080. Facilitator pages off screen.
 - Questions on screen must be the generic practice items ("Sample question"), never a bank question.
 - Do not record the 8 s onboarding stand-in at the start of the P950 session.

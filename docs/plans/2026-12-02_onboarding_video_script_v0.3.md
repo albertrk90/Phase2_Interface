@@ -115,7 +115,7 @@ The video is `intro_to_study.mp4`, "Introduction to the study". Participants wat
 ## Recording notes
 
 - **Setup:**
-  1. `start_twin_trial.ps1` (2D), ID **P950**.
+  1. `start_twin_trial.ps1` (2D). Facilitator B enters the ID (**P950** or another development ID) on their console; the participant screen shows a waiting screen (since 2 Dec).
   2. Record the participant window only (1920 × 1080), with the facilitator pages off screen.
   3. Facilitators act from the web pages as usual.
 - **What to record from:**
