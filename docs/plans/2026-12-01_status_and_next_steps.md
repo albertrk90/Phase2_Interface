@@ -32,7 +32,7 @@ The complete experiment runs end to end on the COROL twin in both conditions (2D
 4. **Real-robot track (depends on Mohsi's approval):** real lantern errors, CDP ranges, live stereo feeds into the XR build, Camera B mount (being built by the researcher: suggested 95 mm to the side, 150 mm back from the pad centre, about 23 deg tilt), the parked ~300 ms freeze issue.
 
 ## Loose ends
-- The old S3 and S3.1 scripted checks are stale (fail without recent changes); update or retire them.
+- ~~The old S3 and S3.1 scripted checks are stale~~ **retired 2 Dec** (researcher decision). They test the standalone Site Window, which participants no longer use; on 2 Dec the S3 run hung after its Retry step. Marked in the Unity README and `run_site_window.ps1`; code and past evidence kept as history (the shared plate helpers live in `S3Script.cs`, so the files stay). Their Inspect coverage is ported to the S4 scripted run (`S41Script.cs`: other camera, click-zoom 2x, drag-pan, 3x and 2x buttons, then Allow from the zoomed view); 4 new checks pass, S4 run all checks plus `verify_s4_session.py` 23/23 (`test_results/ai2_s4_20261202_150626_win64player`). Recover was already covered. **Deliberately not covered (researcher, 2 Dec):** Retry is not part of the participant workflow (the button has been hidden since 23 Nov; decision points still carry `retry_available: true`, which participants cannot reach). A rejected nudge is kept as the backend's error/safety response, not a study feature; EditMode tests cover it.
 - XR tests need the launcher's `-XR` switch; without it, XR trials and practice are shown on the desktop.
 
 ## Housekeeping
