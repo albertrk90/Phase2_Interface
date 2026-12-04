@@ -84,8 +84,21 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
     - With the weld off, the brick centres itself between the fingers: it shifts 0.2–0.6 mm and then holds.
     - **Zero-error release at P05:** the brick stays seated (0.4 mm, 0.15°). The centring nudges P02–P04 by up to 1.1 mm.
     - **P01/C/T1 P05:** the brick comes to rest 26 mm from its seat, tilted 10.3°. Without fingers it was 27 mm and 11.3°, so the fingers barely change this case. It is still (0.08 mm/s) 1 s after the fingers finish opening.
+- **Pick with physics (4 Dec, later; twin commit after c2879a4, local):** `physics_pick.py`, used through `physics_offline.py --pick`. This is the hybrid grasp of P4.
+  - The gripper descends on the tray brick with the fingers open, and the fingers close on a free brick. After 0.3 s the grip is "confirmed", and a stiff weld then carries the brick at the offset it actually has in the fingers (the realised grasp), up to the hover.
+  - At the seat, the brick is released where the **taught** release pose puts a brick held at the **realised** grasp. A real robot does not know how the brick sits in its fingers either.
+  - The pickup tray is built exactly from its mesh: a slab with a recessed floor and a rim, as five boxes.
+  - **Scene discrepancy:** in the twin's scene, the tray bricks sit **4.3 mm into the tray floor**. Physics rests them on the floor, so the fingers take the brick 4.3 mm lower than the twin's grasp assumes.
+  - **Results for the P05 brick:**
+    - The fingers centre it in the tray (it moves 1.1 mm).
+    - The realised grasp is 3.9 mm and 0.15° off the taught one: 3.75 mm along the tool axis (from the tray discrepancy) and about 1 mm sideways.
+    - It is carried to the hover without loss.
+  - **Weld settling:** the fingers press on sloped brick faces, which pushes the brick against the weld. At the old weld stiffness the weld gave 1.08 mm, which also affected the release runs above. The stiffer weld gives 0.27 mm, and the carried offset is measured after the weld has settled.
+  - **Zero-error release with the realised grasp:** the brick is let go 3.7 mm high and drops into its seat. It ends 0.8 mm high and tilted 1.6°; no neighbour moves.
+  - **P01/C/T1 P05 with the realised grasp: the outcome flips.** The brick tips over and ends 54 mm from its seat, tilted 63°. With the taught grasp it ended 26 mm away, tilted 10°.
+
+  So this scheduled error sits on a knife edge: millimetre-level grasp differences decide between "slid into the gap" and "tipped over", as friction did in the sweep. **This is a design question for the schedule (P3/P9):** ground truth for an error like this is not robust. Either screen the schedule with sweeps (grasp offset, friction, mass) and replace or flag the knife-edge errors, or accept that the twin decides and report the sensitivity.
 - **Not done yet:**
-  - the pick with physics (fingers closing on the brick in the tray; the realised grasp offset then carried by the weld), which P4 extends to;
   - the Lantern plate, pocket and frame;
   - playback in the twin's own three.js viewer. For now the playback is MuJoCo's renderer (`release.gif`, `rest.png`) or the interactive viewer (`--view`).
 
