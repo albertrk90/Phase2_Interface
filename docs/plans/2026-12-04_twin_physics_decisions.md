@@ -123,6 +123,25 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
     - A grasp on a pair of opposite, vertical faces (the brick's ±X faces, 90 mm apart, as in the twin's original routine grasp) would put the tips in horizontal sockets, which the lift cannot pull them out of.
   - **Question for the researcher:** which pair of faces are the real custom fingers designed to grip?
   - Close-up: `Albert/phase2/runs/physics_offline/grip_closeup_taught_faces.png`.
+- **Pick by touch-and-stop (4 Dec, night; twin commit after 839cd6e, local):**
+  - **Researcher:** the small-scale prints were gripped on the two upper sloping faces, as in the taught grasp. The tips and the indents are not meant to align perfectly: close the fingers until they touch the indents and stop there, and the brick is caught.
+  - **Now:**
+    - The pick uses the **taught grasp**. The socket-aligned grasp is kept as an option, `--aligned-grasp`.
+    - The fingers close slowly, then stop and lock at the first moment both tips touch the brick (each tip about 2 mm into its indent).
+    - The brick is welded at that realised grasp, which is the P4 hybrid as decided.
+  - **Rigid-body limit:** a friction-only lift (now an optional diagnostic, off by default) does not hold the brick. The tips ride out of the 2 mm of indent. The real brick is soft TPU with 3% infill and gets squeezed into the fingertips, which rigid contacts cannot represent. A compliant fingertip contact, calibrated by a simple press test, could model that later.
+  - **Final descent:** with the fingers, the last 30 mm of the movel down to the release pose is now simulated. A brick that the realised grasp has tilted meets its seat and neighbours physically, instead of the run being refused (P5: place anyway, contact decides).
+  - **Results (P05):**
+    - The realised grasp is 1.45 mm and 1.8° off the taught one.
+    - **Zero error:** during the descent the brick meets its neighbours with up to 31 N of contact, then seats, ending 1.2 mm high and tilted 1.1°. No neighbour moves.
+    - **P01/C/T1:** the brick comes to rest 32 mm from its seat, 13 mm high and tilted 30°.
+  - **Summary for this case so far:**
+    - weld only, no fingers: 27 mm, 11°;
+    - fingers without sockets: 26 mm, 10°;
+    - realised grasp without sockets: 54 mm, 63°;
+    - now: 32 mm, 30°.
+
+    This confirms the knife edge, and the need to screen the schedule.
 - **Researcher decisions (4 Dec, evening):** screen the schedule as recommended (offline sweeps; replace or flag the knife-edge errors). The incline-plane friction test (TPU on PLA) is on the to-do list.
 - **Not done yet:**
   - the schedule screening, which waits for the grasp question above;
