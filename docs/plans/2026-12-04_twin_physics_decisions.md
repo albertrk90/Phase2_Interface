@@ -12,6 +12,16 @@ Inputs:
 
 Status of each item: **proposed** (my recommendation, awaiting the researcher's decision) or **decided**.
 
+## 0. Researcher decisions (4 Dec, later)
+- **P1 accepted:** the twin's verified state is the scoring ground truth; physical correspondence is a separate, reported question. V18 §2.2.7 and §2.4.3.1 to be reworded.
+- **P5:** left to Claude. Adopted: if only the seat is compromised, place anyway and let contact decide (recorded as consequential or obstructed); if the approach path is blocked, stop and raise a facilitator task (recorded as obstructed or failed).
+- **P10 accepted:** physics keeps running during the SAGAT mask.
+- **P11 accepted:** Earth gravity for the participant study; lunar gravity as an exploratory RQ1a sweep.
+- **P14:** no fixed time limit ("as much time as we need"), so the fuller validation in P8 is in scope.
+- **Materials:** formwork PLA; elements TPU, probably "TPU 85" (most likely Shore 85A, to be confirmed from the filament label), 3% coarse infill. The Lantern frame/pocket material is to be confirmed.
+- **The first-contact jump and the snap-back were temporary development measures:** both go.
+- The researcher wants to go through C1-C7 and P1-P14 item by item to accept or overrule them.
+
 ## 1. Where V18 and the twin disagree (must be resolved either way)
 
 | # | V18 says | The twin / reality now | Consequence |
