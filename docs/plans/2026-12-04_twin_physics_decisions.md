@@ -109,6 +109,20 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
     1. Was the RegoLight grasp taught on the real robot with real bricks, or only in the twin's Teach tab?
     2. Should the twin's grasp be corrected so the tips are coaxial with the sockets, keeping the taught grasp as the starting point?
     3. Is the tray or the brick placement wrong in the scene (bricks 4.3 mm into the tray floor)?
+- **Grasp follow-up (4 Dec, late evening; twin commit after 7ef0bf8, local):**
+  - **Researcher's answers:**
+    - the grasp was taught only in the twin's Teach tab;
+    - the fingers have not been tried at full scale, but small-scale prints worked;
+    - the grasp may be shifted in the twin;
+    - the researcher does not know whether the tray or the brick placement is off.
+  - **The brick is now built exactly:** a sharp rhombic dodecahedron minus the 12 coaxial 32-sided conical sockets, as 396 convex pieces (474.1 cm³ against the mesh's 474.5). The skin CoACD left on the socket walls stalled the tips at 3 mm.
+  - **`grasp_align.py`** finds the smallest correction of the TCP (2.7 mm, 1.4°) that seats both tips at the taught grip without overlapping solid material. Physics runs use it, unless `--taught-grasp` is given. The twin's configuration file is unchanged.
+  - **The pick still fails.**
+    - At the taught 90 mm the tips enter 3.8 mm and barely squeeze. Commanding the grip tighter (85 mm down to fully closed) gives about 114 N of squeeze, but the fingers still slide 19 mm up the brick before it lifts. Friction makes no difference.
+    - **Cause: the taught grasp holds two UPPER, back-leaning faces** (normals (0.5, 0.5, −0.71) and (−0.5, 0.5, 0.71) in the brick's frame; not opposite faces). Squeezing them pushes the brick down, and when the gripper lifts, the tips move away from the faces and out of the sockets.
+    - A grasp on a pair of opposite, vertical faces (the brick's ±X faces, 90 mm apart, as in the twin's original routine grasp) would put the tips in horizontal sockets, which the lift cannot pull them out of.
+  - **Question for the researcher:** which pair of faces are the real custom fingers designed to grip?
+  - Close-up: `Albert/phase2/runs/physics_offline/grip_closeup_taught_faces.png`.
 - **Researcher decisions (4 Dec, evening):** screen the schedule as recommended (offline sweeps; replace or flag the knife-edge errors). The incline-plane friction test (TPU on PLA) is on the to-do list.
 - **Not done yet:**
   - the schedule screening, which waits for the grasp question above;
