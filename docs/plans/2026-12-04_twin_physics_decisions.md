@@ -41,6 +41,42 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
 - **P6:** left to Claude. Adopted as proposed (live physics in sessions; offline for RQ1a, sweeps and pre-keying the freeze).
 - **P8:** the bench work cannot happen today. The physics starts with literature parameters for TPU and PLA, clearly marked UNCALIBRATED; outcomes stay provisional until the bench calibration.
 
+## 0c. First build step: offline release of one RegoLight brick (4 Dec, late)
+- **Engine: MuJoCo 4.1.0, not PyBullet.** PyBullet has no Windows wheel for Python 3.12, and this machine has no C++ compiler to build it. MuJoCo was the alternative named in P2. It is deterministic (two runs gave identical trajectories) and has a no-slip solver for resting contacts.
+- **Installs (twin venv only):** mujoco, trimesh, coacd, scipy, shapely and pillow, plus their dependencies. The before and after package lists were compared; numpy is unchanged.
+- **Code:** `digital_twin/Albert/phase2/physics_offline.py` on `albert-phase2-alpha`, committed locally (2820dc4), not pushed. It is not imported by the trial host, so the live twin is unchanged. Outputs go under `Albert/phase2/runs/physics_offline/`, which git ignores.
+- **Collision model:**
+  - The formwork's side walls are split into convex pieces by CoACD; their hulls are within about 2% of the real volume.
+  - The base cannot be split that way: CoACD filled the valleys between the teeth, so the seated bricks started up to 20 mm inside the formwork and the first run blew apart. The base is therefore cut along its own structure into convex parts: the plate, the sloped ridge and one piece per half-brick tooth.
+  - With that cut, the worst starting overlap is 0.76 mm. This is the same as the twin manifest's own recorded seat overlaps (up to 0.79 mm).
+  - During 0.5 s of settling before the release, the seated bricks move at most 1.2 mm.
+- **Case: P05 of schedule entry P01/C/T1** (−20 mm along the rail, +40 mm across, medium band). The brick is let go at rest from the twin's prescribed release pose (the error, lifted until clear).
+
+  | | along (mm) | across (mm) | up (mm) | tilt (°) |
+  |---|---|---|---|---|
+  | release pose | −20 | 40 | 56.5 | 0 |
+  | today's scripted rest (first contact) | −20 | 40 | 55.5 | 0 |
+  | **physics rest (Earth)** | 9.5 | 25.2 | 9.1 | 11.3 |
+  | physics rest (lunar, 1.62 m/s²) | 3.1 | 20.1 | 8.3 | 16.8 |
+
+  - Earth: the brick slides off its perch into the gap within 0.37 s and comes to rest 27 mm from its seat, tilted 11°. That is 57 mm from where the scripted rule leaves it, and no neighbour moves.
+  - At the end of the 1 s observation interval it is still (0.02 mm/s).
+  - Lunar gravity: it is still moving at 1 s and comes to rest at 3.5 s. This matters for set 6 and the observation interval.
+- **Sensitivity to the uncalibrated friction** (TPU on PLA 0.4/0.6/0.8 × TPU on TPU 0.6/0.8/1.0):
+  - for TPU on PLA of 0.4–0.6, the rest pose is stable (along 6–10 mm, across 22–25 mm, tilt 9–11°);
+  - at 0.8 the brick ends tilted 47–61° instead.
+
+  So this case sits near a threshold. This is the knife-edge problem the robustness sweeps (P3/P9) are meant to catch, and it is a strong reason for the bench friction test (P8).
+- **Rest rule:** over 0.3 s, the centre moves less than 0.3 mm and the brick turns less than 0.2°. Soft contacts made the brick creep (0.37° over 2.3 s); the no-slip solver (5 iterations) cuts this to 0.01°, at about 40% more run time.
+- **Parameters, all UNCALIBRATED:**
+  - brick mass: an estimate from a TPU shell plus 3% infill. **Weighing a spare brick would fix this cheaply.**
+  - friction: TPU on PLA 0.6, TPU on TPU 0.8;
+  - contact time constant: 4 ms, critically damped (no bounce).
+- **Not done yet:**
+  - the gripper fingers (the weld only stands in for the grip);
+  - the Lantern plate, pocket and frame;
+  - playback in the twin's own three.js viewer. For now the playback is MuJoCo's renderer (`release.gif`, `rest.png`) or the interactive viewer (`--view`).
+
 ## 1. Where V18 and the twin disagree (must be resolved either way)
 
 | # | V18 says | The twin / reality now | Consequence |
