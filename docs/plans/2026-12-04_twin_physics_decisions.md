@@ -56,20 +56,21 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
   |---|---|---|---|---|
   | release pose | −20 | 40 | 56.5 | 0 |
   | today's scripted rest (first contact) | −20 | 40 | 55.5 | 0 |
-  | **physics rest (Earth)** | 9.5 | 25.2 | 9.1 | 11.3 |
-  | physics rest (lunar, 1.62 m/s²) | 3.1 | 20.1 | 8.3 | 16.8 |
+  | **physics rest (Earth)** | 9.5 | 25.3 | 9.1 | 11.3 |
+  | physics rest (lunar, 1.62 m/s²) | 3.0 | 20.0 | 8.3 | 16.9 |
 
   - Earth: the brick slides off its perch into the gap within 0.37 s and comes to rest 27 mm from its seat, tilted 11°. That is 57 mm from where the scripted rule leaves it, and no neighbour moves.
   - At the end of the 1 s observation interval it is still (0.02 mm/s).
-  - Lunar gravity: it is still moving at 1 s and comes to rest at 3.5 s. This matters for set 6 and the observation interval.
+  - Lunar gravity: it is still moving at 1 s (22 mm/s) and comes to rest at 1.6 s. This matters for set 6 and the observation interval. (With the earlier estimated 72.6 g it rested at 3.5 s: under lunar gravity the settling time is sensitive to the parameters.)
 - **Sensitivity to the uncalibrated friction** (TPU on PLA 0.4/0.6/0.8 × TPU on TPU 0.6/0.8/1.0):
   - for TPU on PLA of 0.4–0.6, the rest pose is stable (along 6–10 mm, across 22–25 mm, tilt 9–11°);
-  - at 0.8 the brick ends tilted 47–61° instead.
+  - at 0.7 it ends tilted 23–65° (at 0.7/0.6 it slides on to 53 mm from its seat), and it nudges P02 by up to 0.7 mm;
+  - at 0.8 it ends tilted 47–61°.
 
   So this case sits near a threshold. This is the knife-edge problem the robustness sweeps (P3/P9) are meant to catch, and it is a strong reason for the bench friction test (P8).
 - **Rest rule:** over 0.3 s, the centre moves less than 0.3 mm and the brick turns less than 0.2°. Soft contacts made the brick creep (0.37° over 2.3 s); the no-slip solver (5 iterations) cuts this to 0.01°, at about 40% more run time.
 - **Parameters, all UNCALIBRATED:**
-  - brick mass: an estimate from a TPU shell plus 3% infill. **Weighing a spare brick would fix this cheaply.**
+  - brick mass: **MEASURED, 59 g** (researcher, 4 Dec; the earlier estimate was 72.6 g). Its inertia is still that of a uniform solid (UNCALIBRATED). Re-running with 59 g left the Earth result unchanged to within 0.2 mm and 0.1°.
   - friction: TPU on PLA 0.6, TPU on TPU 0.8;
   - contact time constant: 4 ms, critically damped (no bounce).
 - **Not done yet:**
