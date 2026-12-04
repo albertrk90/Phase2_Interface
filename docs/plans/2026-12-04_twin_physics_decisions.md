@@ -1,0 +1,143 @@
+# Twin physics: decisions before building (4 Dec 2026, DRAFT for the researcher)
+
+Inputs:
+- Methodology V18 (27 Nov), especially §1.2–1.4, 2.1.1, 2.1.4, 2.2.5–2.2.7, 2.3.3–2.3.4, 2.4.3.1–2.4.3.3, 3.3.1 and 4.2–4.3;
+- the ChatGPT brief (4 Dec);
+- the read-only survey of the twin on `albert-phase2-alpha`;
+- the researcher's notes:
+  - main data on the twin (24 participants), then 4–5 participants on the real robot;
+  - keep everything as realistic as possible;
+  - elements are 3D-printed TPU, and spares exist;
+  - lunar gravity is an idea to consider.
+
+Status of each item: **proposed** (my recommendation, awaiting the researcher's decision) or **decided**.
+
+## 1. Where V18 and the twin disagree (must be resolved either way)
+
+| # | V18 says | The twin / reality now | Consequence |
+|---|---|---|---|
+| C1 | Lantern panel and RegoLight block are **3D-printed PLA** (§2.2.5) | **TPU** (researcher, 4 Dec) | TPU is elastomeric: high and variable friction, strong damping, little rebound, some compliance. The physics parameters, the bench tests and V18 must say TPU. Infill and Shore hardness matter |
+| C2 | Earlier deviations "may influence later construction states within the same trial"; no carry-over **between** trials (§2.1.1, 2.3.3) | At the next placement every displaced element **snaps back to nominal**, so nothing carries over even within a trial | Physics must remove the snap-back within a trial. Reset only between trials (matches V18) |
+| C3 | Programmed variation lets "geometry and contact" decide the realised state; settling is observed after release (§2.1.1, 2.2.5) | The element **jumps** to the first contact straight below; no motion, sliding or tipping | Physics replaces the jump: release from the realised pose and velocity, and contact decides |
+| C4 | "Digital-twin records … will not, by themselves, establish physical ground truth" (§2.2.7, 2.4.3.1) | Main data will be collected **on the twin** | V18 must be rewritten: for the twin study the ground truth is the twin's verified state, and physical correspondence is a separate, reported question (decision P1) |
+| C5 | Robot at Roseworthy; Facilitator A restores the physical baseline; reference cameras; lighting rig (§2.2.1, 2.3.3) | Twin: a simulated reset, rendered cameras, rendered lighting | Protocol rewrite for the twin study (not physics, but needed): Facilitator A's role, verification sources, lighting in the renderer |
+| C6 | Rotational nudges allowed; Retry available (§2.2.2) | Twin: translation nudges only (10 mm), no rotation; Retry hidden since 23 Nov | Protocol update (not physics) |
+| C7 | Observation interval "established through calibration and piloting" | 1 s in the protocol; the renderers deliver about 15 fps, so about 67 ms between frames | Physics settles in tens of milliseconds: decide the interval and the render rate (P9) |
+
+## 2. Decisions
+
+**P1. What "ground truth" means in the twin study.** *Proposed.*
+- The scoring ground truth for H1/H2/H3 is the **twin's own verified state** at each reference instant: the freeze, the observation interval, and the first commitment. That is valid by construction for what participants saw.
+- Whether the twin behaves like the physical TPU assembly is a **separate, reported question** (external validity), answered by:
+  - the bench calibration (P8);
+  - the 4–5-participant physical follow-up.
+- RQ1 results from the twin are reported as **simulated responses, calibrated against bench releases**, never as physical outcomes.
+
+V18 §2.2.7 and §2.4.3.1 need rewording to match.
+
+**P2. Physics engine and architecture.** *Proposed* (agrees with ChatGPT).
+- One authoritative rigid-body model in the **Python backend**, stepped at a fixed rate and deterministic for a given state.
+- **PyBullet** in DIRECT mode (no GUI) first. **MuJoCo** only if PyBullet cannot reproduce the two reference cases (P13). Installs are approved.
+- Both cameras and both XR eyes draw the same physics tick. No physics in the browser.
+
+**P3. What is dynamic.** *Proposed.*
+- **Dynamic:** released elements and their neighbours. Neighbours can be pushed.
+- **Static:** the formwork, the pockets and the frame, built as convex pieces from the GLB meshes. Lantern pocket lips and opposing walls must keep their shape when the meshes are split into convex pieces.
+- **Kinematic** (moved by the verified robot motion, unchanged): the held element and the gripper fingers. They are colliders, so withdrawal and recovery contacts can push elements.
+- Robot and rail motion stays as it is: scripted, verified, one step at a time.
+
+**P4. The release.** *Proposed.* At the confirmed release, the element takes on the pose and velocity it has in the gripper, and physics runs from there. No jump, and no "release 10 mm short then settle" script.
+
+**P5. Errors carry over within a trial.** *Proposed.*
+- The snap-back is removed. The realised state persists through the rest of the trial, and the baseline is reset between trials (as V18 says).
+- **Open: what the robot does when the next nominal placement is physically blocked.** Today the twin refuses before any motion, which would stall the session. Options:
+  - **(a)** place anyway: the element comes down, contact decides, and the outcome is recorded as obstruction or failure;
+  - **(b)** pause and raise a facilitator task ("robot cannot continue"), recorded as obstructed or failed;
+  - **(c)** skip that placement.
+
+  I lean towards **(a) for "approach clear but seat compromised"** and **(b) for "approach path itself blocked"**. That keeps the robot honest without pretending it can plan around debris.
+
+**P6. Offline and live physics.** *Proposed.*
+- **Live physics is authoritative** during sessions. States diverge between participants once errors carry over and participants intervene, so stored trajectories cannot cover everything.
+- **Offline runs** (same code, no renderer) are used for:
+  1. the RQ1a release series (the "non-participant calibration placements" of V18 §2.2.7, run in the twin);
+  2. calibration and robustness sweeps (P7);
+  3. pre-keying the SAGAT freeze. The freeze state depends only on the scheduled error and the nominal history before it, so its keys can be fixed before any participant runs. Each live session then checks that its state matches the pre-keyed one, and a mismatch is flagged rather than silently re-keyed.
+
+**P7. Screening scheduled stimuli for robustness.** *Proposed.* Each scheduled (placement, offset) error is swept over the uncertain parameters: friction, release velocity, small pose noise and timestep.
+- **Robust** outcome (same category throughout the sweep): usable as a scored stimulus.
+- **Knife-edge** outcome (changes category within the sweep): kept in the RQ1a record, but either re-drawn for the participant schedule or flagged so its items are marked invalid.
+
+This needs the schedule generator to accept a screening result. The schedule is regenerated once the physics exists; the "no repetition" and band rules are unchanged.
+
+**P8. Bench calibration with the TPU spares.** *Proposed, minimum credible set:*
+1. Measure the elements and the formwork, pocket and frame: clearances, lip geometry, mass, and centre of mass where tipping matters. Note the infill and Shore hardness.
+2. Friction:
+   - a tilt test for TPU on TPU, TPU on the formwork material, and TPU on the pocket material;
+   - filmed slides for the onset and the sustained sliding;
+   - a wedging test in a real pocket.
+3. Releases: a simple release jig with a ruler and two phones as synchronised views, for one brick-perch case and one plate lip-catch case, about 5 repeats each at 3–4 offsets.
+4. Tune on half the releases, then compare predictions with the other half. Set the tolerances before comparing (rest position, rest time or motion class, seat depth, outcome category).
+
+A second coder and full held-out validation would be ideal; whether to add them depends on time (P14).
+
+**P9. Observation interval and render rate.** *Proposed.*
+- Record physics at its full rate for verification. The participant views keep their render rate, but log which physics tick each delivered frame showed.
+- Pilot 1 s against 2 s of observation on the same releases.
+- Set 6 is kept only if the interval shows a sequence that can be interpreted (V18 already says this).
+
+Consider raising the render rate if early motion is lost between frames.
+
+**P10. Physics during the SAGAT mask.** *Proposed.*
+- The world keeps running while the view is hidden. A real plate doesn't pause.
+- The freeze instant is the reference for "current state" items. The projection keys use a fixed horizon: until the next placement begins, with no intervention.
+- The view restored after the mask shows the state at restoration, and that state is logged.
+
+**P11. Gravity.** *Proposed.*
+- **Earth gravity for the participant study.** V18 §2.2.6 already lists lunar gravity among the simplifications. The physical follow-up and the bench calibration are on Earth, and lunar gravity would slow every settle by about 2.4×, which would change set-6 observability for a non-interface reason.
+- **Lunar gravity (1.62 m/s²) as an exploratory RQ1a sweep** in the offline release series, at almost no cost once the physics exists. It is reported as a simulated prediction, since adhesion and restitution under lunar conditions are not modelled.
+
+**P12. Logging and provenance.** *Proposed.* Every physics run logs:
+- the run type: participant, offline, sweep or bench comparison;
+- the model and collider versions, the parameter set and the solver settings;
+- the release state, the per-tick element poses, and the contact events;
+- the reference instants: release, retreat, first unobscured frame, freeze and commitment;
+- the counterfactual no-intervention branch, kept separate from the participant's realised branch.
+
+**P13. The first milestone: two end-to-end cases.** *Proposed.*
+- One RegoLight brick perching on a neighbour, and one Lantern plate catching on a pocket lip.
+- Each goes through release, settling, the next nominal placement, the rendered frames and keyed SAGAT items, in an Allow branch and an Intervene/corrective branch.
+- Compared against bench releases of the same cases.
+- No schedule regeneration and no participant runs until both cases work.
+
+**P14. Scope and time.** *Open.* What is the time budget before the twin pilots resume? It decides how much of P8 (second coder, held-out validation) happens before or after the pilots.
+
+## 3. The ChatGPT brief: adopt / adapt / defer
+
+- **Adopt:**
+  - a single backend model in PyBullet DIRECT, with MuJoCo as fallback;
+  - removing the jump and the snap-back;
+  - the provenance logging;
+  - robustness sweeps, with labels that change with the solver treated as poor ground truth;
+  - the two end-to-end cases first;
+  - the frame-rate and masking points;
+  - keeping architectural response, acceptability and visibility as three separate records;
+  - balancing scenario distributions across interfaces.
+- **Adapt:**
+  - replaying stored trajectories: only for pre-keying and checking the freeze (P6), not as the session mechanism;
+  - bench validation: a minimum credible set first (P8), with the full programme depending on time;
+  - "is the twin a physical reference?": reframed as P1.
+- **Defer:**
+  - reconstructing measured physical trajectories from two calibrated views to replay them in the twin;
+  - the independent reviewer reconstructing a whole trial (a good audit for later, before the main study).
+- **Already resolved:**
+  - nominal releases at active CDPs: the schedule has 8 errors and 4 nominal per participant per architecture;
+  - the band endpoints do not overlap: the code uses half-open ranges.
+
+## 4. What the researcher needs to decide
+1. P1, the ground-truth framing (and agreement to reword V18 §2.2.7 and §2.4.3.1).
+2. P5, the policy when the next placement is physically blocked.
+3. P10, whether physics keeps running during the SAGAT mask.
+4. P11, Earth gravity for the study with a lunar sweep for RQ1a, or something else.
+5. P14, the time budget, which sets the depth of P8.
+6. The TPU details: infill, Shore hardness, and what the formwork and pockets are made of.
