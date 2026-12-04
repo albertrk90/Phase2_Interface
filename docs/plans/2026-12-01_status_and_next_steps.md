@@ -43,6 +43,6 @@ The complete experiment runs end to end on the COROL twin in both conditions (2D
 
 ## Housekeeping
 - Pilot sessions used today: P909-P922.
-- **3 Dec (evening):** screenshot runs for the onboarding video (2D, manual facilitators): development sessions P952, P953 (twice: `-01`, `-02`) and P955, none completed. The researcher's **second draft video** is in `media/intro_to_study.mp4` (38.6 MB, 3 Dec 18:49); P955 confirmed it plays (`onboarding_video_started`, `stand_in:false`); the app was closed during the video, so playing to the end and Continue are not yet checked. Next unused development IDs: P958 and up (P954, P956, P957 used 4 Dec).
+- **3 Dec (evening):** screenshot runs for the onboarding video (2D, manual facilitators): development sessions P952, P953 (twice: `-01`, `-02`) and P955, none completed. The researcher's **second draft video** is in `media/intro_to_study.mp4` (38.6 MB, 3 Dec 18:49); P955 confirmed it plays (`onboarding_video_started`, `stand_in:false`); the app was closed during the video, so playing to the end and Continue are not yet checked. Next unused development IDs: P959 and up (P954, P956, P957, P958 used 4 Dec; P958 = end-of-day trial run: practice, jumps forward and back, nothing refused).
 - Line-ending-only changes in the Unity settings assets were discarded.
 - Pushed at the end of the day: root, Unity (`master` and `xr-x0`), twin `albert-phase2-alpha` (GitLab). OneDrive bundle refreshed.
