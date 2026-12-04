@@ -143,8 +143,43 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
 
     This confirms the knife edge, and the need to screen the schedule.
 - **Researcher decisions (4 Dec, evening):** screen the schedule as recommended (offline sweeps; replace or flag the knife-edge errors). The incline-plane friction test (TPU on PLA) is on the to-do list.
+- **Schedule screening (P7), first pass (4 Dec, night):** `screen_schedule.py`. Outputs: `runs/schedule_screen/summary.json` and `summary.csv`.
+  - **What was run:**
+    - every distinct scheduled RegoLight error: 183 (placement, offset) pairs covering all 144 RegoLight trials, 192 uses in all;
+    - each run 15 ways, 2,745 runs in total:
+      - base parameters;
+      - friction TPU on PLA 0.45 or 0.75, TPU on TPU 0.6 or 1.0;
+      - mass 53 or 65 g;
+      - release TCP pose ±1.5 mm along the rail and across, ±2° about the two horizontal axes.
+    - The full physics pick runs first (taught grasp, touch-and-stop), then the simulated final descent and the release.
+  - **Checks:**
+    - every pick succeeded;
+    - every brick left on the formwork came to rest;
+    - the seated bricks drift at most 1.75 mm before the release.
+  - **Base outcomes:**
+
+    | Outcome | Errors |
+    |---|---|
+    | tilted or perched | 97 |
+    | overturned (tilt > 45°) | 65 |
+    | fell off the formwork | 13 |
+    | seated | 7 |
+    | flat but shifted | 1 |
+
+    The tilt angles spread continuously from 0° to over 150°, with no natural gap.
+  - **Knife-edge counts depend on the categories:**
+    - **Fine categories** (seated / flat-shifted / tilted / overturned / fell, plus a "pushed a neighbour" flag at 2 mm): 84 of 183 are knife-edge, touching 77 trials. Most of these flips (43) are tilted ↔ overturned across the arbitrary 45° line.
+    - **Coarse categories** (seated / misplaced / fell): **32 of 183 are knife-edge, touching 33 of the 144 trials.** They form two clear groups:
+      1. **Small errors that sometimes self-seat (17).** At P05 and P14, 20–30 mm errors that the seat sometimes captures, so the error can disappear physically. Seven small errors seat under the base parameters (P05 −30/0, −20/0, 0/−20, 10/−20; P14 0/20, 20/−10, 20/10), and none of them seats in every run.
+      2. **Errors towards lower rail mm that fall off or not (15).** P05 −50/0; P10 −60/−10, −60/0, −50/10, −40/10; P14 −60/−10, −60/0, −50/0, −40/−10, −40/0, −30/−70, −30/−60, −30/−30. The brick either stays on the formwork or falls off its edge.
+    - The release-pose variations cause the most flips (23–34 errors each), but friction and mass each flip some too (18–28).
+  - **Caveats:**
+    - All parameters except the mass are UNCALIBRATED, so the bench friction test could move the boundaries.
+    - The model has no table under the formwork, so a brick that falls off never comes to rest ("fell" is decided by height).
+    - The neighbours are nominal: earlier errors in the same trial are not carried over.
+  - **Needs the researcher:** which outcome distinction counts for scoring and SAGAT keys (fine or coarse). Then: re-draw or flag the knife-edge errors. Re-drawing needs the candidate offsets screened too, about 2 hours per 180 candidates.
 - **Not done yet:**
-  - the schedule screening, which waits for the grasp question above;
+  - acting on the screening (re-draw or flag), after the category decision above;
   - the incline-plane friction test (researcher; bench);
   - the Lantern plate, pocket and frame;
   - playback in the twin's own three.js viewer. For now the playback is MuJoCo's renderer (`release.gif`, `rest.png`) or the interactive viewer (`--view`).
