@@ -73,8 +73,19 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
   - brick mass: **MEASURED, 59 g** (researcher, 4 Dec; the earlier estimate was 72.6 g). Its inertia is still that of a uniform solid (UNCALIBRATED). Re-running with 59 g left the Earth result unchanged to within 0.2 mm and 0.1°.
   - friction: TPU on PLA 0.6, TPU on TPU 0.8;
   - contact time constant: 4 ms, critically damped (no bounce).
+- **Gripper fingers (4 Dec, later; twin commit c2879a4, local):** `physics_gripper.py`, used through `physics_offline.py --fingers`.
+  - It is the twin's own tool: the custom-finger 2F-140 GLB and the viewer's parallel four-bar, in the same TCP frame. The custom finger, the stock fingertip and the knuckles are concave, so they are split into convex pieces (cached).
+  - One torque-limited motor drives both fingers through a coupling, as on the real gripper. So the fingers close until they touch the brick, centre it, and squeeze with a bounded force. They do not go to the commanded opening regardless.
+  - The sequence at the release pose: close from 140 to the taught 90 mm with the brick held by the carry weld → weld off, so finger friction alone holds the brick for 0.3 s → open to 140 mm → retreat 250 mm straight up.
+  - **The custom finger is PLA** (researcher, 4 Dec), so finger-on-brick contact uses the same TPU-on-PLA friction as the brick on the formwork.
+  - **UNCALIBRATED:** grip force 60 N per finger, finger speed 100 mm/s, retreat speed 0.1 m/s.
+  - **Results:**
+    - The fingers stop on the brick (knuckle angle 0.21 rad against 0.29 commanded), at about 120 N in total.
+    - With the weld off, the brick centres itself between the fingers: it shifts 0.2–0.6 mm and then holds.
+    - **Zero-error release at P05:** the brick stays seated (0.4 mm, 0.15°). The centring nudges P02–P04 by up to 1.1 mm.
+    - **P01/C/T1 P05:** the brick comes to rest 26 mm from its seat, tilted 10.3°. Without fingers it was 27 mm and 11.3°, so the fingers barely change this case. It is still (0.08 mm/s) 1 s after the fingers finish opening.
 - **Not done yet:**
-  - the gripper fingers (the weld only stands in for the grip);
+  - the pick with physics (fingers closing on the brick in the tray; the realised grasp offset then carried by the weld), which P4 extends to;
   - the Lantern plate, pocket and frame;
   - playback in the twin's own three.js viewer. For now the playback is MuJoCo's renderer (`release.gif`, `rest.png`) or the interactive viewer (`--view`).
 
