@@ -22,6 +22,25 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
 - **The first-contact jump and the snap-back were temporary development measures:** both go.
 - The researcher wants to go through C1-C7 and P1-P14 item by item to accept or overrule them.
 
+## 0b. Item-by-item review (researcher, 4 Dec, evening)
+- **C1 accepted.**
+  - The Lantern frame is PLA. The Lantern plates are not printed yet; they will be TPU, and the TPU grade is still open, since none has been bought.
+  - RegoLight bricks: TPU "85" (probably 85A), 3% coarse infill.
+- **C2 and C3 accepted:** the snap-back and the first-contact jump were temporary.
+- **C4 accepted** (via P1).
+- **C5:** the researcher will write the twin-study procedure later. The twin study probably needs only ONE facilitator; the researcher will play both roles (A and B consoles). Possible later simplification: a single facilitator console.
+- **C6 accepted:** no rotational errors and no rotation nudges; Retry is gone for good. V18 to be updated.
+- **C7 accepted** (handled by P9).
+- **P2, P3, P7, P9, P12 and P13 accepted.**
+- **P4 extended (researcher):** physics should also cover pickup and carrying, to show the gripper-element interaction, if the complexity is reasonable. Proposed hybrid:
+  - physics runs while the fingers close at the pick, so the element can shift and seat in the grip, and the realised grasp offset is kept;
+  - once the grip is confirmed, the element rides on a fixed constraint at that realised offset during transport (the carried element and the fingers still collide with the scene);
+  - at release the constraint is removed and full physics takes over.
+
+  A fully friction-held carry is avoided: in simulators it tends to slip and jitter, and an unplanned drop in the twin would be an artefact, not a study event.
+- **P6:** left to Claude. Adopted as proposed (live physics in sessions; offline for RQ1a, sweeps and pre-keying the freeze).
+- **P8:** the bench work cannot happen today. The physics starts with literature parameters for TPU and PLA, clearly marked UNCALIBRATED; outcomes stay provisional until the bench calibration.
+
 ## 1. Where V18 and the twin disagree (must be resolved either way)
 
 | # | V18 says | The twin / reality now | Consequence |
