@@ -98,7 +98,21 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
   - **P01/C/T1 P05 with the realised grasp: the outcome flips.** The brick tips over and ends 54 mm from its seat, tilted 63°. With the taught grasp it ended 26 mm away, tilted 10°.
 
   So this scheduled error sits on a knife edge: millimetre-level grasp differences decide between "slid into the gap" and "tipped over", as friction did in the sweep. **This is a design question for the schedule (P3/P9):** ground truth for an error like this is not robust. Either screen the schedule with sweeps (grasp offset, friction, mass) and replace or flag the knife-edge errors, or accept that the twin decides and report the sensitivity.
+- **CORRECTION (4 Dec, evening): the brick's finger sockets were missing, so the gripper and pick results above are superseded.**
+  - The researcher noticed that the bricks in the animations had no indents. The twin's brick mesh has 12 **conical finger sockets**, one in the middle of each face: 25.8 mm across at the face, narrowing to 12.2 mm at the 11.8 mm deep bottom. MuJoCo collides a mesh as its convex hull, which filled them.
+  - Now the handled brick keeps its sockets (CoACD pieces; about 0.3 mm of each socket wall is filled). The other bricks stay hulls; a socket in the middle of a face barely matters when bricks touch face to face.
+  - The 2F-140 is now modelled as **non-backdrivable**: once the fingers stop, a stiff joint stop keeps them from being pushed open.
+  - The pick now lifts the brick on the locked fingers for 20 mm before the weld takes over. It reports a **failed pick** if no finger holds the brick. Before this, the weld could "catch" a brick that had been dropped, which was a false success.
+  - **Finding: at the taught grasp, the fingertips are 4.6 mm (right) and 6.1 mm (left) off the axes of their sockets.** The right tip is wider than the socket at every depth (14.8 mm against 12.6 mm at the mouth), so as taught it would overlap the brick's solid material. The twin has no collisions, so this never showed.
+  - With physics, the tips land on the socket rims and do not seat. When the gripper lifts, they ride out and the brick stays in the tray: **the pick fails**. This happens whether the 4.3 mm tray discrepancy is fixed by lowering the tray (the default) or by raising the bricks; with the bricks raised the fingers slide 19 mm up the faces before gripping by friction.
+  - **Decision needed (researcher):**
+    1. Was the RegoLight grasp taught on the real robot with real bricks, or only in the twin's Teach tab?
+    2. Should the twin's grasp be corrected so the tips are coaxial with the sockets, keeping the taught grasp as the starting point?
+    3. Is the tray or the brick placement wrong in the scene (bricks 4.3 mm into the tray floor)?
+- **Researcher decisions (4 Dec, evening):** screen the schedule as recommended (offline sweeps; replace or flag the knife-edge errors). The incline-plane friction test (TPU on PLA) is on the to-do list.
 - **Not done yet:**
+  - the schedule screening, which waits for the grasp question above;
+  - the incline-plane friction test (researcher; bench);
   - the Lantern plate, pocket and frame;
   - playback in the twin's own three.js viewer. For now the playback is MuJoCo's renderer (`release.gif`, `rest.png`) or the interactive viewer (`--view`).
 
