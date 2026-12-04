@@ -35,6 +35,8 @@ The complete experiment runs end to end on the COROL twin in both conditions (2D
 **Before data that counts**
 - [x] **CDP variations are in place (checked 4 Dec).** The twin applies placement errors at the active CDPs, backend-only, from `variation_schedule_v2.json` (v2.1, 26 Nov): study IDs P01-P24 get their own entries, pilot IDs P901-P924 mirror them, and development IDs get the DEV entry of their CDP pattern. Evidence: twin baseline records, e.g. P921 B1-T1 = entry P21/A/T1 (error at P14); P957 and P958 = DEV/early-late/late (errors at P05 and P14). Practice runs stay nominal. The interface's protocol still says "fully nominal" (file name, 18 Nov note, scenario IDs `*-TRIAL-NOMINAL`, empty `variations`) because the errors are backend-only; those labels are stale and misleading.
 - [ ] **Finalise which variations the study uses** (ranges and bands per CDP): to do.
+- [ ] **Rename the stale "nominal" labels** in the interface protocol (file name `phase2_s41_corol_regolight_nominal_taught.json`, the 18 Nov note, scenario IDs `*-TRIAL-NOMINAL`, empty `variations` explained) so they no longer suggest the trials are nominal (researcher: yes, 4 Dec). Touches the launcher, tests and the definition content ID: do it with the protocol tidy-up.
+- **S4.1 discrepancies D1-D10 (researcher, 4 Dec):** D1, D3, D4, D6-D10 accepted as recorded; D5 = speech is a fallback only. D2 (Inspect during the watching interval before a SAGAT freeze) awaits a clarification: the researcher's answer was about Inspect outside CDPs, which is already allowed.
 - [ ] **SAGAT sets 5 and 6:** validate after the twin has physics.
 - [ ] **Twin physics: NEXT** (the discussion tabled on 2 Dec).
 - [ ] **Ethics approval:** pending. **Protocol lock:** later.
