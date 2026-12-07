@@ -412,4 +412,38 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
   - parameters are uncalibrated;
   - the model has no table under the formwork, so fallen bricks are removed;
   - "affected" includes cascades after a brick falls.
-- **Running:** the mode A variant sweep (14 variants) on 45 boundary errors (the 32 screening threshold cases plus the converged and self-seated ones), to locate threshold cases in the sequence outcome.
+- **Variant sweep:** done; results below.
+
+### Mode A variant sweep results (7–8 Dec; 45 boundary errors; all UNCALIBRATED)
+
+- **What ran:**
+  - the 45 boundary errors (the 32 screening threshold cases plus the converged and self-seated ones) × all 15 variants, 696 chains, about 3 h 7 min;
+  - no crashes.
+- **Three variants could not finish any chain:** mass 65 g, mass 53 g and TPU-PLA friction 0.75.
+  - The taught pick of a later brick fails: P12 for 65 g and friction 0.75, P16 for 53 g.
+  - It fails in the no-error control chains too, so the cause is the pick itself, not the scheduled error.
+  - **Finding (RQ1a robustness):** the taught grasp works only over a limited range of brick mass and friction. Measuring the real brick's mass and friction on the bench matters for this.
+  - **To do:** find out why these picks fail and whether to fix them.
+- **The analysis uses the remaining 12 variants:** base, TPU-PLA 0.45, TPU-TPU 0.6/1.0, and the six release-pose offsets.
+- **Sequence outcomes are far more sensitive than single placements:**
+  - 44 of 45 errors change label under at least one variant; 1 is robust (P10 +20/0, converged);
+  - by placement: P05 18, P10 11, P14 15;
+  - these 44 touch 50 schedule entries.
+- **Coarser test:** whether the trial ends OK (seated or converged) or not.
+  - 37 of 45 still flip.
+  - On average only half the variants agree with the base label; in 23 errors the base label is the minority one.
+  - Errors by how many of the 12 variants end OK: none 5, 1 of 12 5, 2 of 12 4, 3 of 12 5, 4 of 12 7, 5 of 12 1, 6 of 12 5, 7 of 12 1, 9 of 12 2, 10 of 12 6, 11 of 12 1, all 12 3.
+- **Most common flips:**
+  - converged → propagated (78);
+  - seated → converged (34);
+  - seated → propagated (33);
+  - converged → persistent (24).
+  - Whether later bricks rescue a near-boundary error or spread it depends on friction and millimetre-scale release pose.
+- **Interpretation (for discussion):**
+  - Near the boundary, the outcome of a sequence is close to chaotic in this model.
+  - Ground truth for SAGAT L3 projection items cannot be fixed for these errors from one run. This bears on the parked SAGAT decision (options A–D).
+  - The 45 were chosen because they are near a boundary, so this is not the rate across all 183 errors.
+- **Files (twin repo, `runs/sequence/`):**
+  - `summary_A_variants12.json/.csv`: the 12-variant analysis;
+  - `summary_A_variants_all15.json/.csv`: all 15, where the three failed variants make every error "incomplete";
+  - `summary_A.json/.csv`: still the 183-error base summary.
