@@ -437,7 +437,7 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
   - **Agreement at 1 cm or less:** the researcher expects all drops and placements to be 1 cm or less, and there the two agree. At 4 cm the twin is more stable than the real brick.
   - **Status:** a plausibility check, not a calibration.
 - **Bench tests:** deferred.
-- **Brick mass:** the twin uses 59 g, from the researcher's 4 Dec weighing. The researcher recalls 56 g, so it will be re-weighed.
+- **Brick mass:** 59 g, confirmed by the researcher on 8 Dec.
 
 - **What ran:**
   - the 45 boundary errors (the 32 screening threshold cases plus the converged and self-seated ones) × all 15 variants, 696 chains, about 3 h 7 min;
