@@ -184,6 +184,57 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
   - the Lantern plate, pocket and frame;
   - playback in the twin's own three.js viewer. For now the playback is MuJoCo's renderer (`release.gif`, `rest.png`) or the interactive viewer (`--view`).
 
+## 0d. Outcome categories and threshold cases (researcher decisions, 7 Dec 2026)
+- **Fine vs coarse is superseded.** Screening and keying use V18's own state classes and the RegoLight SAGAT bank (v2) boundaries, not an arbitrary 45° tilt line.
+- **Starting tolerances accepted** (proposed from the brick geometry: a rhombic dodecahedron 90 mm across its faces, 55 mm edges; all UNCALIBRATED until the bench work):
+
+  | State | Rule (rest pose vs nominal seat) |
+  |---|---|
+  | Fully seated | shift ≤ 5 mm, raised ≤ 3 mm, tilt ≤ 3° (symmetry-aware) |
+  | Tolerable residual | shift ≤ 10 mm, raised ≤ 8 mm, tilt ≤ 8°, on its intended faces, no neighbour pushed > 2 mm |
+  | Consequential | beyond that, still on the formwork |
+  | Failed | fell off the formwork |
+  | Centred tolerance (RG-L1-02) | 5 mm per axis (along / across the rail) |
+  | Gap (RG-L1-04) | "no gap" ≤ 2 mm; "part" if > 2 mm along only part of the designated interface |
+  | Stationary (RG-L1-06) | < 1 mm and < 1° over the observation interval |
+
+- **Acceptability is functional, not only a number (accepted).** The researcher noted that a slightly misaligned brick may be fine because the following bricks can push it home. The next planned placement (P06 / P11 / P15) is therefore simulated at its nominal pose on top of the realised state:
+  - the next brick seats and the error brick ends within the tolerable range → acceptable (converging if it moved towards its seat);
+  - the next brick fails to seat, or the error grows → consequential (propagated).
+  This also grounds the L3 keys ("immediately before the next planned placement") and set 5 (downstream relationship). To be built after the symmetry-aware screening rerun.
+- **Knife-edge errors become "threshold cases" (researcher, 7 Dec).** They are flagged, not re-drawn: where they lie (placement, offset, which parameter flips them) is itself an RQ1a finding. How their SAGAT items are scored (keyed "The physical outcome remains unresolved", or invalid) is still open.
+- **Ground truth (confirmed reading of P1):** keys can be forecast offline, but each participant's key comes from the twin's recorded state at the freeze in that run, since earlier interventions change later states. Needs live physics in sessions (P6, not built).
+- **Thesis:** the screening and next-brick series are planned as a simulation study for RQ1a (convergence, persistence, propagation, failure), anchored by the bench checks (incline friction test, spare-brick drops vs simulation).
+
+### Results, 7 Dec (twin commit 134f6fb, local; all UNCALIBRATED)
+- **Screening rerun with symmetry-aware tilt:** complete, 2,745 cases (183 errors × 15 variants), no errors.
+  - Under the old fine categories, 110 errors were knife-edge (summary archived as `summary_v2_fine_symtilt`).
+  - **Under the 0d states: 32 threshold cases of 183, touching 33 trials.**
+  - State after the error brick's own release (base parameters): consequential 160, fell 13, seated 9, tolerable 1.
+  - Where the threshold cases lie:
+    - **Self-seating boundary (21):** seated / tolerable / consequential; small errors (10–50 mm) at P05, P10 and P14.
+    - **Formwork edge (11):** consequential / fell; errors towards lower rail mm (−30 to −70 mm along the rail).
+  - The 2 mm neighbour-push rule decides none of them. Friction, mass and release pose each flip 8–15 errors.
+  - **In 11 threshold cases the base run is the odd one out** (e.g. P14 +20/0 seats under the base parameters but is consequential in all 14 variants). A key from the base run alone would be wrong under most plausible conditions.
+- **Next-brick test, base parameters, all 183 errors:**
+
+  | Verdict | Errors | Meaning |
+  |---|---|---|
+  | seated | 9 | the error brick had already seated itself; the next brick placed normally |
+  | converging | 7 | the next brick pushed the error brick into tolerance (e.g. P05 +10/+20: 15.2 → 0.4 mm) |
+  | consequential | 93 | the next brick placed acceptably, but the error brick stayed out of tolerance (it was pushed further out by more than 5 mm in 46 cases) |
+  | propagated | 61 | the next brick itself ended consequential or fell |
+  | failed | 13 | the error brick fell off the formwork |
+
+  - By placement:
+    - **P05:** propagated 24, consequential 15, converging 6, seated 4, failed 3.
+    - **P10:** consequential 34, propagated 28, converging 1, failed 4.
+    - **P14:** consequential 44, propagated 9, seated 5, failed 6.
+  - **Rule refinement (Claude, 7 Dec):** the next brick counts as fine if it ends within the acceptance range (seated or tolerable), not only seated. Requiring "seated" made 13 next bricks tilted 3.1–4.5° count as propagation, against a P05 control already at 2.6°.
+  - **Fix:** 8 jammed cases (about 480 contacts) overflowed MuJoCo's default arena; the arena is now 256 MB, and those cases were rerun.
+- **Running:** the next-brick test across all 15 variants, to map its threshold cases.
+- **Model limits, still true:** the neighbours other than the error brick are nominal; there is no table under the formwork; the error brick's finger sockets are not modelled when it is a neighbour (hull only).
+
 ## 1. Where V18 and the twin disagree (must be resolved either way)
 
 | # | V18 says | The twin / reality now | Consequence |
