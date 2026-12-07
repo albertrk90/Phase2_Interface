@@ -423,6 +423,22 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
 > - **Evidence:** P12 at 65 g picks with clean parameters but fails with the leaked mix of 65 g and friction 0.75. The "three variants that cannot finish" below were this bug.
 > - **What follows:** the numbers in this section and in 0d/0e are to be rerun before use.
 
+### 0g. Plywood build tray and drop check (researcher, 8 Dec 2026)
+
+- **The tray:** the formwork is glued to a plywood build tray, and a brick that falls off stays on the tray until the trial ends.
+  - The model now includes the tray (twin commit 142f303), with TPU-plywood friction 0.6, UNCALIBRATED.
+  - Fallen bricks stay in the scene in later steps. They are removed only if they leave the tray too, which hasn't happened.
+  - They still count as "fell".
+  - The twin's tray floor is about 18 mm below the formwork's underside (a scene discrepancy). The floor is raised to meet the formwork, which stays where the robot was taught it.
+- **The rerun:** it uses the tray.
+- **Drop check:**
+  - **The video:** the researcher's 30 fps video of a TPU brick dropped onto wood from about 1, 2 and 4 cm. It shows no visible bounce, the brick still within about 0.1–0.2 s, and rocking. On the 4 cm drop the brick turned onto another face.
+  - **The twin** (`drop_test.py`): no bounce, at most a 1.4 mm hop; still within 0.2–0.5 s; rocks back onto the same face even when let go tilted 30°.
+  - **Agreement at 1 cm or less:** the researcher expects all drops and placements to be 1 cm or less, and there the two agree. At 4 cm the twin is more stable than the real brick.
+  - **Status:** a plausibility check, not a calibration.
+- **Bench tests:** deferred.
+- **Brick mass:** the twin uses 59 g, from the researcher's 4 Dec weighing. The researcher recalls 56 g, so it will be re-weighed.
+
 - **What ran:**
   - the 45 boundary errors (the 32 screening threshold cases plus the converged and self-seated ones) × all 15 variants, 696 chains, about 3 h 7 min;
   - no crashes.
