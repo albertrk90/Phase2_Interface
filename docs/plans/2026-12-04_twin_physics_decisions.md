@@ -385,3 +385,31 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
 - **Lighting:** lunar polar lighting is NOT yet implemented in the twin's renderer.
 - **Cameras:** robot-mounted and fixed external views are rendered from the twin; XR's stereoscopic view is a rendered stereo pair. The Roseworthy verification cameras are replaced by the twin's state logs; participant-station audio and video recording stays.
 - **Session:** the 2 h 50 min target stays (no edit).
+
+### Sequence continuation, mode A results (7 Dec; twin commits 8b84cc4, 7c69191; base parameters, all UNCALIBRATED)
+- **Controls:** with no error, all 16 bricks end seated for continuations from P05, P10 and P14.
+- **183 errors, label at the end of the trial:**
+
+  | Label | P05 | P10 | P14 | All | Meaning |
+  |---|---|---|---|---|---|
+  | seated | 4 | 0 | 5 | 9 | the error brick seated itself and stayed |
+  | converged | 9 | 8 | 1 | 18 | later bricks brought it into tolerance and it stayed |
+  | persistent | 9 | 16 | 30 | 55 | it ends out of tolerance; no other brick affected |
+  | propagated | 27 | 39 | 22 | 88 | other bricks end unacceptable that are acceptable in the control |
+  | failed | 3 | 4 | 6 | 13 | it fell off on its own release |
+
+- **Later bricks do settle errors (researcher's point, confirmed):** of the 18 converged errors, 9 were settled by the next brick and 9 later: by the 2nd (4), 4th, 5th (2), 6th and 8th later brick (e.g. P05 +10/+30 at P13). P10 −10/+20 was pushed out of tolerance by P11 and came back only at P16.
+- **The next-brick test was misleading for 48 of 183 errors:**
+  - 37 that it called contained ("consequential") propagate later;
+  - 11 that it called consequential or propagated converge later.
+- **Propagation is often large and goes both ways:**
+  - of the 88, 52 affect both earlier and later bricks, 22 only earlier ones, and 14 only later ones;
+  - forward reach is typically 4–9 placements;
+  - 33 errors affect 5 or more bricks, up to 14;
+  - in 52 of them the error brick itself is pushed off the formwork later in the sequence.
+- **P14 errors mostly persist (30 of 55 persistent)**, consistent with only two bricks following them.
+- **Caveats:**
+  - parameters are uncalibrated;
+  - the model has no table under the formwork, so fallen bricks are removed;
+  - "affected" includes cascades after a brick falls.
+- **Running:** the mode A variant sweep (14 variants) on 45 boundary errors (the 32 screening threshold cases plus the converged and self-seated ones), to locate threshold cases in the sequence outcome.
