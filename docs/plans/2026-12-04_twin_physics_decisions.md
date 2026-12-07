@@ -416,14 +416,24 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
 
 ### Mode A variant sweep results (7–8 Dec; 45 boundary errors; all UNCALIBRATED)
 
+> **SUPERSEDED, 8 Dec: parameter-leak bug (twin fix e00a916).**
+>
+> - **The bug:** `_set_params` set only a variant's overrides and never restored the defaults, so a pool worker kept the previous job's values. "Base" (no overrides) changed nothing.
+> - **What it affects:** every multi-variant batch result since the schedule screening, including the screening's threshold counts, the next-brick test and this sweep. The pick cache and the base runs that used it may be affected too.
+> - **Evidence:** P12 at 65 g picks with clean parameters but fails with the leaked mix of 65 g and friction 0.75. The "three variants that cannot finish" below were this bug.
+> - **What follows:** the numbers in this section and in 0d/0e are to be rerun before use.
+
 - **What ran:**
   - the 45 boundary errors (the 32 screening threshold cases plus the converged and self-seated ones) × all 15 variants, 696 chains, about 3 h 7 min;
   - no crashes.
 - **Three variants could not finish any chain:** mass 65 g, mass 53 g and TPU-PLA friction 0.75.
   - The taught pick of a later brick fails: P12 for 65 g and friction 0.75, P16 for 53 g.
   - It fails in the no-error control chains too, so the cause is the pick itself, not the scheduled error.
-  - **Finding (RQ1a robustness):** the taught grasp works only over a limited range of brick mass and friction. Measuring the real brick's mass and friction on the bench matters for this.
-  - **To do:** find out why these picks fail and whether to fix them.
+  - **Correction (8 Dec):** this is not a smooth mass or friction limit.
+    - P12 fails at 65 g but picks at 53 g; P16 fails at 53 g but picks at 65 g.
+    - Every failure has the same report: "no finger touches the brick when the grip should carry it".
+    - This points to the touch-and-stop step being fragile, more likely a model artefact than real grasp behaviour.
+  - **To do:** the researcher wants to watch a failing pick live, using `watch_pick.py` (MuJoCo viewer) on the twin branch.
 - **The analysis uses the remaining 12 variants:** base, TPU-PLA 0.45, TPU-TPU 0.6/1.0, and the six release-pose offsets.
 - **Sequence outcomes are far more sensitive than single placements:**
   - 44 of 45 errors change label under at least one variant; 1 is robust (P10 +20/0, converged);
