@@ -372,3 +372,16 @@ Consider raising the render rate if early motion is lost between frames.
 - **First checks (base parameters):** the control chains for P05 and P14 end with all 16 bricks seated. P05 +10/+20 converges at P06 and stays seated to the end. P05 +40/+20 never recovers (72–84 mm off); P06 falls off, P07 and P13 end consequential, and the earlier P03 and P04 are pushed out of tolerance.
 - **Paused:** the next-brick run across all 15 variants (506 cases saved; it resumes from where it stopped). It will be resumed after mode A.
 - **Still open, to be asked later:** how SAGAT projection items (L3, and L2 "expected settling") are scored when their future outcome is a threshold case. Options: key from the run, key "unresolved", mark invalid by a pre-registered rule, or keep SAGAT freezes off threshold CDPs. L1 and L2 items are unaffected, because they are keyed from the realised state at the freeze.
+
+## 0f. Methodology v19: twin-study configuration (researcher answers, 7 Dec 2026)
+v19 is made as Word tracked changes (author "Claude", a margin comment per change) on a copy of V18, from an edit list the researcher approves first.
+- **Site:** the twin study runs in the same participant room (North Terrace); the twin runs on the participant-station machine for now (possibly a server later).
+- **Real-robot follow-up:** a short subsection naming it as exploratory (4–5 participants), with the same 2 × 2 design. V18's two-site Roseworthy/North Terrace description is kept as the follow-up's configuration, not deleted.
+- **Robot:** described as a physics-based digital twin of COROL (UR20 on a linear rail, Robotiq 2F-140), developed with the AI for Space group, physics engine MuJoCo named. Physical safety text (emergency stop, CRATER safety arrangements) moves to the follow-up only.
+- **Facilitators:** "Facilitator A" and "Facilitator B" kept as role names; one sentence states that a single facilitator performs both roles in the twin study.
+- **Recovery:** Facilitator A's console confirms that the brick was returned to the pick-up slot as planned; "verify secure grasp" is no longer a step.
+- **Between trials:** automatic twin reset, checked against the twin's state log.
+- **State classification:** automatic, from the twin's recorded state using the calibrated rules; V18's second-researcher check on a sample is kept.
+- **Lighting:** lunar polar lighting is NOT yet implemented in the twin's renderer.
+- **Cameras:** robot-mounted and fixed external views are rendered from the twin; XR's stereoscopic view is a rendered stereo pair. The Roseworthy verification cameras are replaced by the twin's state logs; participant-station audio and video recording stays.
+- **Session:** the 2 h 50 min target stays (no edit).
