@@ -490,3 +490,18 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
   - precompute every grid release into a clean build, for instant results with the answers known in advance;
   - run live physics, logged and replayable, whenever the build isn't clean (after an Allowed misplacement, a repeat attempt or a disturbed neighbour);
   - speed up live physics (median 90 s per placement today, with 18 runs sharing the machine) to a few seconds.
+- **Precompute scope (accepted, option A):**
+  - grid releases within 10 cm of the seat, 317 per CDP placement (about 950), into a clean build;
+  - releases further out, and every non-clean build, use live physics;
+  - the circle and the error bands are unchanged.
+- **Intervene at a non-CDP placement (decided, replaces hold-before-place with nudges):**
+  - **What it does:** the robot pauses over the target and the participant can inspect (cameras, zoom, pan).
+  - **Continue:** the robot completes the nominal placement.
+  - **Cancel:** the brick goes back to the pick-up slot (confirmed on Facilitator A's console) and the placement restarts as nominal.
+  - **No nudges,** so no participant-chosen release outside CDPs.
+  - **What is recorded:** the continue-or-cancel decision, for unnecessary-intervention measures.
+  - **To implement:**
+    - Unity client: `SimulatedBackendS4`, `S4CorolRehearsal`, `ExperimentDefinition`, `Messages`, plus their tests;
+    - twin trial host and steps: `/api/hold`, `held_before_place`;
+    - `twin_link/twin_hold_check.py`.
+  - **Methodology:** needs a v20 edit to the corrective pathway.
