@@ -473,3 +473,20 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
   - `summary_A_variants12.json/.csv`: the 12-variant analysis;
   - `summary_A_variants_all15.json/.csv`: all 15, where the three failed variants make every error "incomplete";
   - `summary_A.json/.csv`: still the 183-error base summary.
+
+## 0h. Physics during trials: live or precomputed (researcher, 8 Dec 2026)
+
+- **The problem:** participants nudge before releasing at CDPs, so the release pose is chosen by the participant. It can't be fully precomputed, so physics has to be available during trials.
+- **Nudge rules kept:**
+  - a fixed 10 mm step, along the rail or across, no rotation;
+  - the held brick stays within a 100 mm circle;
+  - at most 30 nudges.
+
+  Releases therefore fall on a 1 cm grid: about 2,750 reachable positions over P05/P10/P14, about 950 of them within 10 cm of the seat. Ways to reduce this (for example a smaller circle) are to be discussed.
+- **Hold-before-place at ordinary placements** (manual protocol flag `simulation.hold_before_place`) is **removed as a feature**. Only CDPs have participant-chosen releases.
+- **Repeat attempts at a CDP: yes.** The brick goes back to the pick-up slot and the participant tries again, and the first attempt may have disturbed neighbours.
+- **Allow on a misplaced brick: yes.** The trial continues with it in place.
+- **Proposed approach (open):**
+  - precompute every grid release into a clean build, for instant results with the answers known in advance;
+  - run live physics, logged and replayable, whenever the build isn't clean (after an Allowed misplacement, a repeat attempt or a disturbed neighbour);
+  - speed up live physics (median 90 s per placement today, with 18 runs sharing the machine) to a few seconds.
