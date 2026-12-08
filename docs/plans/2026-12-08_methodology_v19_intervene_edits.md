@@ -43,7 +43,9 @@ These edits go into v19 itself; no v20 for now. Paragraph numbers are the `[n]` 
 **I10 · Interpretation of unscheduled actions [393], add at the end**
 - Insert: "**Because an unscheduled intervention cannot adjust a placement, it does not introduce participant-chosen placement variation outside formal CDPs; a cancelled placement restarts with its prescribed pose.**"
 
-## Points to check (not edits)
+## Resolved (8 Dec, researcher)
 
-- **Inactive CDP location:** an Intervene during the inactive CDP placement still lets that placement complete first, and then opens on the released brick with recovery and adjustment available, as at an active CDP. The robot treats active and inactive locations alike so that its motion does not reveal which is which. This is now the only place outside a formal CDP where adjustment is possible. Should it stay, or should the inactive location also offer only Continue or Cancel?
-- **Inspect outside CDPs:** v19 [196], [198] and [299] say Inspect pauses construction. Since 24 Nov the client opens the view controls without holding the robot (`inspect_without_hold`). This is older than today's change, but the text and the system still disagree.
+- **Inactive CDP location:** Continue or Cancel only, like any ordinary placement. I6 in the docx says so explicitly ("including the inactive potential CDP").
+- **Inspect outside CDPs:** v19 now matches the system (M1 [196]; M2 in [198], merged with I3; M3 in [299], merged with I6): Inspect opens the view controls without pausing construction, and Intervene pauses at the next safe point.
+
+All edits are applied to `docs/methodology/Phase 2 Methodology v19.docx` as tracked changes with one comment each (author Claude, 8 Dec). The previous file is kept as `Phase 2 Methodology v19 (before 8 Dec Intervene edits).docx`.
