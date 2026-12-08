@@ -5,11 +5,13 @@ holding the brick at the hold height (trial_host.py POST /api/hold). Starts Mohs
 ports (own brick-state dir), then:
   H1  baseline
   H2  place_p01 + hold request early  -> held_before_place, brick attached (not released)
-  H3  one 10 mm nudge (across +) of the held brick
-  H4  place_release                  -> released; realised across offset about +10 mm
-  H5  place_p02, no hold             -> normal placement
-  H6  place_p03 + hold requested only during the final descent -> too late: normal placement (released)
-  H7  hold request with no placement running -> refused (moves nothing)
+  H3  8 Dec 2026: a nudge and place_release are REFUSED before motion after a pause before placement (non-CDP: no nudges)
+  H4  cancel_p01                      -> the brick back in its tray slot ('initial'), nothing attached
+  H5  place_p01 again + hold          -> held_before_place again (a cancelled placement can be paused again)
+  H6  continue_p01                    -> released at the prescribed pose (realised vs nominal ~0 mm)
+  H7  place_p02, no hold              -> normal placement
+  H8  place_p03 + hold requested only during the final descent -> too late: normal placement (released)
+  H9  hold request with no placement running -> refused (moves nothing)
 
     "..\\Phase 2_COROL\\lab_digital_twin\\.venv\\Scripts\\python.exe" -I twin_link\\twin_hold_check.py [--twin-port 8091] [--host-port 8097]
 """
@@ -68,8 +70,8 @@ def main():
         results.append({"check": name, "pass": bool(ok), "detail": detail})
         print("{} {}  {}".format("PASS" if ok else "FAIL", name, detail), flush=True)
 
-    def submit(step):
-        rid = "HOLDCHECK-{}-{}".format(stamp, step)
+    def submit(step, tag=""):
+        rid = "HOLDCHECK-{}-{}{}".format(stamp, step, tag)      # tag: a repeated step (the placement again after Cancel) is a new request
         rec = post(HO + "/api/requests", {"request_id": rid, "step": step})
         return rid, rec
 
@@ -115,21 +117,35 @@ def main():
                           "twin_brick_state": brick_state(brick), "hold": res.get("hold"), "reason": r.get("reason")})[:400])
 
         rid, _ = submit("nudge_across_plus_10mm")
-        r = wait_final(rid)
-        check("H3_nudge_held_brick", r.get("state") == "COMPLETED", json.dumps({"state": r.get("state"), "reason": r.get("reason"),
-                                                                              "achieved": (r.get("result") or {}).get("achieved_by_held_brick")})[:300])
-
+        r1 = wait_final(rid)
         rid, _ = submit("place_release")
+        r2 = wait_final(rid)
+        check("H3_nudge_and_place_release_refused", r1.get("state") in ("FAILED", "REJECTED") and r2.get("state") in ("FAILED", "REJECTED")
+              and brick_state(brick) == "attached", json.dumps({"nudge": [r1.get("state"), r1.get("reason")], "place_release": [r2.get("state"), r2.get("reason")]})[:400])
+
+        rid, _ = submit("cancel_p01")
+        r = wait_final(rid)
+        check("H4_cancel_back_in_tray", r.get("state") == "COMPLETED" and (r.get("result") or {}).get("cancelled") is True and brick_state(brick) in (None, "initial"),
+              json.dumps({"state": r.get("state"), "reason": r.get("reason"), "twin_brick_state": brick_state(brick)})[:300])
+
+        rid, _ = submit("place_p01", "-again")
+        h = post(HO + "/api/hold", {"request_id": rid, "placement_id": "RG-P01", "client_cmd_id": "check2"})
+        r = wait_final(rid)
+        res = r.get("result") or {}
+        check("H5_pause_again_after_cancel", r.get("state") == "COMPLETED" and res.get("held_before_place") is True and brick_state(brick) == "attached",
+              json.dumps({"hold_reply": h, "state": r.get("state"), "reason": r.get("reason")})[:300])
+
+        rid, _ = submit("continue_p01")
         r = wait_final(rid)
         o = (r.get("result") or {}).get("object") or {}
-        rvn = o.get("realised_vs_nominal") or {}
-        check("H4_place_release", r.get("state") == "COMPLETED" and brick_state(brick) == "released" and abs(float(rvn.get("across_mm", 0)) - 10.0) < 2.0,
-              json.dumps({"state": r.get("state"), "reason": r.get("reason"), "twin_brick_state": brick_state(brick), "realised_vs_nominal": rvn})[:300])
+        e = o.get("realised_vs_prescribed") or {}
+        check("H6_continue_completes_placement", r.get("state") == "COMPLETED" and brick_state(brick) == "released" and float(e.get("translation_mm", 99)) < 2.0,
+              json.dumps({"state": r.get("state"), "reason": r.get("reason"), "twin_brick_state": brick_state(brick), "realised_vs_prescribed": e})[:300])
 
         rid, _ = submit("place_p02")
         r = wait_final(rid)
         res = r.get("result") or {}
-        check("H5_next_placement_normal", r.get("state") == "COMPLETED" and not res.get("held_before_place") and (res.get("object") or {}).get("state") == "released",
+        check("H7_next_placement_normal", r.get("state") == "COMPLETED" and not res.get("held_before_place") and (res.get("object") or {}).get("state") == "released",
               json.dumps({"state": r.get("state"), "reason": r.get("reason")})[:200])
 
         rid, _ = submit("place_p03")
@@ -140,11 +156,11 @@ def main():
                 sent["hold"] = post(HO + "/api/hold", {"request_id": rid, "placement_id": "RG-P03", "client_cmd_id": "late"})
         r = wait_final(rid, on_progress=late)
         res = r.get("result") or {}
-        check("H6_late_hold_places_normally", sent["hold"] is not None and r.get("state") == "COMPLETED" and not res.get("held_before_place")
+        check("H8_late_hold_places_normally", sent["hold"] is not None and r.get("state") == "COMPLETED" and not res.get("held_before_place")
               and (res.get("object") or {}).get("state") == "released", json.dumps({"hold_reply": sent["hold"], "state": r.get("state")})[:300])
 
         h = post(HO + "/api/hold", {"request_id": rid, "placement_id": "RG-P03"})
-        check("H7_hold_without_running_placement_refused", h.get("accepted") is False, json.dumps(h)[:200])
+        check("H9_hold_without_running_placement_refused", h.get("accepted") is False, json.dumps(h)[:200])
     finally:
         for p in procs:
             p.terminate()

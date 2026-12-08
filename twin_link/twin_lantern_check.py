@@ -13,7 +13,8 @@ row at P05 and at P10.
                                                 hover up the plate axis (26 Nov: the participant re-decides on the re-placed plate)
   L8  place_p06..place_p09                   -> nominal
   L9  place_p10 + hold request               -> held before the descent on line +20 (plate attached)
-  L10 nudge_across_plus_10mm, retry_p10      -> Retry discards the adjustment: the plate rests at the scheduled +20 mm again
+  L10 8 Dec 2026 (non-CDP Intervene = Continue or Cancel): nudge refused; cancel_p10 -> the plate back in its tray slot;
+      place_p10 again + hold -> held again; continue_p10 -> the prescribed placement (scheduled +20 mm), arm out to travel
   L11 place_p11                              -> P10's plate is settled into its pocket first (trial rule), then P11 nominal
   L12 recover_p11 (in-place recovery)        -> refused before motion on the lantern
   L13 trial_home                             -> upright at HOME (4030 mm)
@@ -160,13 +161,28 @@ def main():
         res = r.get("result") or {}
         check("L9_hold_before_the_descent", r.get("state") == "COMPLETED" and res.get("held_before_place") is True and brick_state(res.get("brick")) == "attached",
               json.dumps({"hold_reply": h, "state": r.get("state"), "held": res.get("held_before_place"), "reason": r.get("reason")})[:400])
+        brick10 = res.get("brick")
+        q0 = robot()
         r1 = step("L10a", "nudge_across_plus_10mm")
-        r = step("L10b", "retry_p10")
+        refused = str(r1.get("reason", "")).startswith("refused_before_motion") and robot() == q0
+        r2 = step("L10b", "cancel_p10")
+        in_tray = r2.get("state") == "COMPLETED" and brick_state(brick10) == "initial"
+        rid = "LLCHECK-{}-L10c".format(stamp)
+        hc.post(HO + "/api/requests", {"request_id": rid, "step": "place_p10", "params": {}})
+        h2 = hc.post(HO + "/api/hold", {"request_id": rid, "placement_id": "LL-P10", "client_cmd_id": "check2"})
+        t0 = time.time()
+        while time.time() - t0 < 400:
+            r3 = hc.get(HO + "/api/requests/" + rid)
+            if r3.get("state") in ("COMPLETED", "FAILED", "UNKNOWN_OUTCOME", "REJECTED", "REFUSED"):
+                break
+            time.sleep(0.2)
+        held_again = r3.get("state") == "COMPLETED" and (r3.get("result") or {}).get("held_before_place") is True
+        r = step("L10d", "continue_p10")
         e = rvn(r)
-        check("L10_retry_repeats_the_scheduled_error", r1.get("state") == "COMPLETED" and r.get("state") == "COMPLETED"
-              and (r.get("result") or {}).get("adjustments") == "discarded"
-              and (r.get("result") or {}).get("paused_at_hover") is True and abs(e.get("along_row_mm", 0) - 20) <= 1.0 and e.get("up_axis_mm", 0) > 5,
-              json.dumps({"nudge": r1.get("state"), "state": r.get("state"), "reason": r.get("reason"), "realised": e})[:400])
+        check("L10_pause_cancel_pause_continue", refused and in_tray and held_again and r.get("state") == "COMPLETED"
+              and (r.get("result") or {}).get("paused_at_hover") is False and abs(e.get("along_row_mm", 0) - 20) <= 1.0 and e.get("up_axis_mm", 0) > 5,
+              json.dumps({"nudge_refused": refused, "cancel": [r2.get("state"), r2.get("reason"), brick_state(brick10)], "hold2": h2.get("accepted"),
+                          "held_again": held_again, "continue": [r.get("state"), r.get("reason")], "realised": e})[:500])
         r = step("L11", "place_p11")
         settled = (r.get("result") or {}).get("settled_before") or []
         check("L11_earlier_plate_settled_then_next_placement", r.get("state") == "COMPLETED" and [x.get("placement_id") for x in settled] == ["P10"]

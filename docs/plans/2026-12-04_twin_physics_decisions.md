@@ -500,8 +500,9 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
   - **Cancel:** the brick goes back to the pick-up slot (confirmed on Facilitator A's console) and the placement restarts as nominal.
   - **No nudges,** so no participant-chosen release outside CDPs.
   - **What is recorded:** the continue-or-cancel decision, for unnecessary-intervention measures.
-  - **To implement:**
-    - Unity client: `SimulatedBackendS4`, `S4CorolRehearsal`, `ExperimentDefinition`, `Messages`, plus their tests;
-    - twin trial host and steps: `/api/hold`, `held_before_place`;
-    - `twin_link/twin_hold_check.py`.
-  - **Methodology:** needs a v20 edit to the corrective pathway.
+  - **Implemented 8 Dec 2026** (both architectures):
+    - **Twin** (bf740db): `continue_pNN` completes the prescribed placement from the pause; `cancel_pNN` returns the brick to its tray slot, and `/api/phase2/objects/restore` sets it back to `initial`. Nudges and place_release are refused after a pause.
+    - **Unity** (Phase2Client 94aba2f): the request kinds `continue_placement` and `cancel_placement`, and `decision_open.pause_before_place`. Facilitator A confirms the return (`confirm_brick_returned`), then the placement restarts as a new run with a new twin request id. Cancelling again is allowed, and every cancel is logged (`placement_cancelled`). Intervene between placements now waits for the next safe point (the next ordinary placement's pause, or the next CDP), so a released brick is never adjusted outside a CDP.
+    - **Checks:** `twin_link/twin_hold_check.py` 9/9 (RegoLight), `twin_link/twin_lantern_check.py` 14/14, Unity EditMode 303/305 (the 2 failures are the known stale clock reference, C09).
+    - **Not changed:** at an *inactive* CDP location the placement still completes first, and a pending Intervene then opens on the released brick, as before (the inactive location must look like an ordinary one in timing, but here it behaves like a CDP). This needs a decision.
+  - **Methodology:** the researcher wants the edits in v19, not a v20 (edit list given in the session, 8 Dec).
