@@ -207,6 +207,9 @@ Status of each item: **proposed** (my recommendation, awaiting the researcher's 
 - **Thesis:** the screening and next-brick series are planned as a simulation study for RQ1a (convergence, persistence, propagation, failure), anchored by the bench checks (incline friction test, spare-brick drops vs simulation).
 
 ### Results, 7 Dec (twin commit 134f6fb, local; all UNCALIBRATED)
+
+> **Superseded by section 0i** (rerun after the parameter-leak fix, 8–9 Dec).
+
 - **Screening rerun with symmetry-aware tilt:** complete, 2,745 cases (183 errors × 15 variants), no errors.
   - Under the old fine categories, 110 errors were knife-edge (summary archived as `summary_v2_fine_symtilt`).
   - **Under the 0d states: 32 threshold cases of 183, touching 33 trials.**
@@ -387,6 +390,9 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
 - **Session:** the 2 h 50 min target stays (no edit).
 
 ### Sequence continuation, mode A results (7 Dec; twin commits 8b84cc4, 7c69191; base parameters, all UNCALIBRATED)
+
+> **Superseded by section 0i** (rerun after the parameter-leak fix, with the build tray, 8–9 Dec).
+
 - **Controls:** with no error, all 16 bricks end seated for continuations from P05, P10 and P14.
 - **183 errors, label at the end of the trial:**
 
@@ -506,3 +512,128 @@ v19 is made as Word tracked changes (author "Claude", a margin comment per chang
     - **Checks:** `twin_link/twin_hold_check.py` 9/9 (RegoLight), `twin_link/twin_lantern_check.py` 14/14, Unity EditMode 303/305 (the 2 failures are the known stale clock reference, C09).
     - **Inactive CDP location (researcher, 8 Dec):** Continue or Cancel only, like any ordinary placement (Phase2Client ac427e6). A hold that comes too late for a placement's descent waits for the next placement, so a released brick is never adjusted outside an active CDP. EditMode 304/306.
   - **Methodology:** applied to v19 as tracked changes (author Claude, 8 Dec), not a v20: I1–I10 plus M1–M3, which bring the v19 Inspect text in line with the system (outside CDPs, Inspect opens the view controls without pausing the robot). The previous v19 is kept as `Phase 2 Methodology v19 (before 8 Dec Intervene edits).docx`.
+
+## 0i. Results after the parameter-leak fix (8–9 Dec 2026; all UNCALIBRATED)
+
+These replace the screening (0d), mode A (0e) and variant-sweep numbers above. Everything was run in one batch with the parameter fix (twin e00a916) and the plywood build tray (0g): the rerun from 14:52 to 21:06 on 8 Dec, then the precompute until 07:49 on 9 Dec, on 18 workers. Nothing crashed.
+
+### Schedule screening
+
+- 2,745 cases (183 errors × 15 variants).
+- **147 robust, 36 threshold cases** (was 32), touching 36 schedule entries.
+
+### Mode A, base parameters (183 errors)
+
+| Label at the end of the trial | After the fix | Before (0e) |
+|---|---|---|
+| Propagated | 89 | 88 |
+| Persistent | 58 | 55 |
+| Converged | 18 | 18 |
+| Failed | 14 | 13 |
+| Seated | 4 | 9 |
+
+- By placement: P05 33 propagated, 7 persistent, 6 converged, 3 failed, 3 seated; P10 35, 19, 9, 4, 0; P14 21, 32, 3, 7, 1.
+- The picture in 0e holds. The main change is fewer self-seated errors.
+
+### Mode A variant sweep (48 boundary errors)
+
+- **Boundary set:** the 36 threshold cases plus the converged and self-seated errors, 48 in all.
+- **All 14 variants finish.** The three that "could not finish any chain" (mass 65 g and 53 g, TPU-PLA 0.75) were the leak bug, so the analysis uses all 15 runs (base + 14), not 12.
+- **46 of 48 change label** under at least one variant. The two robust ones are P05 0/+20 and P10 +20/0, both converged.
+- **Coarser test, ends OK (seated or converged) or not: 36 of 48 still flip.**
+- Errors by how many of the 14 variants end OK: none 10, 1 5, 2 4, 3 7, 4 3, 6 3, 7 1, 8 3, 10 1, 11 3, 12 3, 13 3, all 14 2. In 8 errors the base label is the minority one.
+- Most common flips: converged → propagated (75), propagated → converged (29), seated → converged (19), propagated → persistent (18), converged → persistent (18).
+- Variants that flip most often: gripper rotation about Z +2° (26), about X +2° (25), TPU-TPU friction 0.6 and 1.0 (21 each).
+- **The interpretation in the earlier sweep stands:** near the boundary, the sequence outcome is close to chaotic in this model.
+
+### Precompute scope A (0h): grid releases within 100 mm of the seat
+
+- **What ran:** 951 releases (317 each at P05, P10, P14) on the 10 mm nudge grid, into a clean build, with the full model (pick, descent, release, retreat), × base + 14 variants. Twin commit 6ef25fd.
+- **805 robust, 146 knife-edge** (P05 50, P10 27, P14 69).
+- **Base states:**
+
+  | | Seated | Tolerable | Consequential | Fell |
+  |---|---|---|---|---|
+  | P05 | 6 | 3 | 222 | 86 |
+  | P10 | 3 | 1 | 286 | 27 |
+  | P14 | 4 | 2 | 251 | 60 |
+
+- **Seated or tolerable only within about 10 mm of the seat.** One nudge step off the seat already exceeds the tolerable band (≤10 mm), so almost every grid release is consequential or fell.
+- **Falls are mostly on the negative-along side** (rows −40 to −100 mm); P10 is the most forgiving. This bears on the open question of a smaller circle.
+- **Knife-edge cells sit mostly on the boundary between consequential and fell,** and around the seat. The variants that most often disagree with the base: gripper rotation about X ±2° (61, 57), TPU-TPU friction 0.6 (47), rotation about Z ±2° (45, 38).
+- **Per cell** (in `summary.json`): the base state, the state under every variant, the brick's rest pose, which neighbours moved (≥0.5 mm) and their states, the final poses of every body, and a gzipped replay trajectory (`traj/`).
+- **Files (twin repo, `Albert/phase2/runs/precompute_A/`):** `maps.txt`, `summary.json`, `summary.csv`, `traj/`, `manifest.json`.
+
+Map of base states (S seated, T tolerable, C consequential, F fell; lower case = knife-edge across the variants; rows along the rail, columns across, in mm):
+
+```
+
+P05   across -100  -90  -80  -70  -60  -50  -40  -30  -20  -10    0   10   20   30   40   50   60   70   80   90  100
+   +100                                                            C                                                  
+    +90                                        c    C    C    C    C    C    C    C    C                              
+    +80                              F    F    C    C    C    C    C    C    C    C    C    C    C                    
+    +70                         F    F    c    C    C    C    C    C    C    C    C    C    C    C    C               
+    +60                    f    F    f    C    C    C    C    C    C    C    C    C    C    C    C    C    C          
+    +50                    F    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C          
+    +40               F    f    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C     
+    +30               F    f    C    C    C    C    C    C    C    C    c    C    C    C    C    C    C    C    C     
+    +20               c    c    C    C    C    C    C    C    C    C    C    c    C    C    C    C    C    C    C     
+    +10               C    C    C    C    C    C    C    c    c    c    c    C    C    C    C    C    C    C    C     
+     +0          c    C    C    C    C    C    C    C    c    t    S    T    C    C    C    C    C    C    C    C    C
+    -10               C    C    C    C    C    C    C    C    c    s    t    C    C    C    C    C    C    C    C     
+    -20               C    C    C    f    c    C    C    C    c    s    c    C    C    C    C    C    C    C    C     
+    -30               c    f    F    F    F    c    C    C    c    s    C    C    C    C    C    C    C    C    C     
+    -40               F    F    F    F    F    f    c    f    f    f    c    c    c    C    c    c    C    C    C     
+    -50                    F    F    F    F    F    F    f    c    c    C    C    c    c    s    s    C    C          
+    -60                    F    F    F    F    F    F    F    F    f    F    F    F    F    F    F    F    F          
+    -70                         F    F    F    F    F    F    F    F    F    F    F    F    F    F    F               
+    -80                              F    F    F    F    F    F    F    F    F    F    F    F    F                    
+    -90                                        f    F    F    c    C    F    F    F    F                              
+   -100                                                            F                                                  
+
+P10   across -100  -90  -80  -70  -60  -50  -40  -30  -20  -10    0   10   20   30   40   50   60   70   80   90  100
+   +100                                                            C                                                  
+    +90                                        C    C    C    C    C    C    C    C    C                              
+    +80                              C    C    C    C    C    C    C    C    C    C    C    C    C                    
+    +70                         C    C    C    C    C    C    C    C    C    C    C    C    C    C    C               
+    +60                    C    C    C    c    C    C    C    C    C    C    C    C    C    C    C    C    C          
+    +50                    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C          
+    +40               C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C     
+    +30               C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C     
+    +20               C    C    C    C    C    C    C    C    C    C    C    C    C    C    c    C    C    C    C     
+    +10               C    C    C    C    C    C    C    C    C    s    c    C    C    C    C    C    C    C    C     
+     +0          C    C    C    C    C    C    C    C    C    C    s    s    C    C    C    C    C    C    C    C    C
+    -10               C    C    C    C    C    C    C    C    C    C    C    t    C    C    C    C    C    C    C     
+    -20               C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    c     
+    -30               C    C    C    C    C    C    C    C    c    C    C    C    C    C    C    C    C    C    F     
+    -40               C    C    C    C    C    C    C    C    f    c    c    C    C    C    C    C    C    C    F     
+    -50                    C    C    c    C    C    C    f    f    F    c    C    C    C    C    C    C    c          
+    -60                    C    C    C    C    C    C    F    F    f    c    C    C    C    C    c    f    F          
+    -70                         C    C    C    C    C    F    F    f    c    C    C    C    C    F    F               
+    -80                              C    C    C    C    F    F    F    f    C    C    C    c    F                    
+    -90                                        C    f    F    F    F    F    c    C    C                              
+   -100                                                            F                                                  
+
+P14   across -100  -90  -80  -70  -60  -50  -40  -30  -20  -10    0   10   20   30   40   50   60   70   80   90  100
+   +100                                                            C                                                  
+    +90                                        c    C    C    C    C    C    C    C    C                              
+    +80                              F    f    C    C    C    C    C    C    C    C    C    C    C                    
+    +70                         F    F    c    C    C    C    C    C    C    C    C    C    C    C    C               
+    +60                    f    F    f    C    C    C    C    C    C    C    C    C    C    C    C    C    C          
+    +50                    F    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C          
+    +40               F    f    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C    C     
+    +30               F    f    C    C    C    C    C    C    C    C    c    c    C    C    C    C    C    C    C     
+    +20               c    c    C    C    C    C    C    C    c    c    t    c    C    C    C    C    C    C    C     
+    +10               C    C    C    C    C    C    C    C    c    c    t    c    C    C    C    C    C    C    C     
+     +0          c    C    C    C    C    C    C    C    C    C    S    S    s    C    C    C    C    C    C    C    C
+    -10               c    C    c    C    C    f    f    C    C    C    C    c    C    C    C    C    C    C    C     
+    -20               c    c    c    f    f    c    s    C    C    C    C    C    C    C    C    C    C    C    c     
+    -30               F    f    f    c    f    F    f    C    c    c    C    C    C    C    C    C    C    C    F     
+    -40               F    f    f    F    F    F    C    c    f    c    c    C    C    C    C    C    C    C    F     
+    -50                    F    F    f    c    C    C    f    f    f    c    C    C    C    C    C    C    c          
+    -60                    F    F    C    C    C    C    F    f    f    c    C    C    C    C    c    f    F          
+    -70                         c    C    C    C    C    f    F    f    c    C    C    C    C    F    F               
+    -80                              C    C    C    C    f    F    F    f    C    C    C    c    F                    
+    -90                                        C    f    F    F    F    f    c    C    C                              
+   -100                                                            F                                                  
+```
